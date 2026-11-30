@@ -319,8 +319,10 @@ describe('physical dispatch', () => {
   });
   it('lets a former exempt account with a valid reserved chapter continue after the end', async () => {
     const owner = await person();
-    // Queued after the end: the normal path reserves the taster, so the later
-    // dispatch is authorised by that reservation (not by the exemption).
+    // Queued while still exempt (no reservation), dispatched after the end:
+    // the dispatch then needs a reserved chapter, not the exemption. Creation
+    // reads the JavaScript clock, so it is pinned before the end; otherwise
+    // this test would depend on the day it runs.
     configureGenerationGate(
       createGenerationGate({
         ready: true,
@@ -328,7 +330,11 @@ describe('physical dispatch', () => {
         exemptEndsAt: END,
       }),
     );
-    const created = await lives.create(owner, setupFixture(), randomUUID());
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(Date.parse(END) - 60_000));
+    const created = await lives
+      .create(owner, setupFixture(), randomUUID())
+      .finally(() => vi.useRealTimers());
     const job = (await jobs.claim())!;
     expect(job.id).toBe(created.jobId);
     expect(await reservations(owner)).toEqual([]);
