@@ -15,6 +15,14 @@ CI = '.github/workflows/ci.yml'
 
 
 class ShipTests(unittest.TestCase):
+    def test_a_failed_offsite_run_reports_its_own_step(self):
+        out = 'noise\n{"ok": false, "error": "CalledProcessError", "step": "docker exec", "stderr": "shutting down"}\n'
+        self.assertEqual(ship.failure_detail(out)['detail']['step'], 'docker exec')
+        self.assertEqual(ship.failure_detail(out.encode())['detail']['stderr'], 'shutting down')
+        self.assertEqual(ship.failure_detail(''), {})
+        self.assertEqual(ship.failure_detail(None), {})
+        self.assertEqual(ship.failure_detail('{not json'), {})
+
     def test_ci_verdict(self):
         ok = {'path': CI, 'status': 'completed', 'conclusion': 'success'}
         self.assertEqual(ship.ci_verdict([]), 'missing')

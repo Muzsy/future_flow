@@ -110,6 +110,22 @@ def sync():
     return copied
 
 
+def wait_until_ready(name, attempts=120):
+    """Wait for the final server of the disposable container, not the init one.
+
+    The postgres image first starts a temporary server on the Unix socket only,
+    runs its init and stops it before the real start. A socket probe can say
+    "ready" inside that window and the next command then fails with "the
+    database system is shutting down". The final server alone listens on TCP.
+    """
+    for _ in range(attempts):
+        if subprocess.run(['docker', 'exec', name, 'pg_isready', '-U', 'postgres', '-h', '127.0.0.1'],
+                          capture_output=True).returncode == 0:
+            return
+        subprocess.run(['sleep', '0.5'])
+    raise TimeoutError('Disposable PostgreSQL did not become ready')
+
+
 def restore_check():
     names = sorted(p.name for p in LOCAL.iterdir() if p.is_dir() and RUN_ID.fullmatch(p.name))
     if not names:
@@ -129,11 +145,7 @@ def restore_check():
         run(['docker', 'run', '-d', '--name', name, '--network', 'none', '-e', 'POSTGRES_PASSWORD=' + password,
              '-v', tmp + ':/restore:ro', POSTGRES])
         try:
-            for _ in range(60):
-                if subprocess.run(['docker', 'exec', name, 'pg_isready', '-U', 'postgres'],
-                                  capture_output=True).returncode == 0:
-                    break
-                subprocess.run(['sleep', '1'])
+            wait_until_ready(name)
             # The dump creates schema public itself; drop the empty default one of
             # this disposable database first.
             run(['docker', 'exec', name, 'psql', '-U', 'postgres', '-q', '-c', 'drop schema public cascade'])
