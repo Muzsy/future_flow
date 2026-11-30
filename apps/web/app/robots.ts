@@ -14,7 +14,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/official-lives/'],
+        // Link-preview images stay crawlable so social cards (X, Facebook,
+        // Slack) can fetch them; each response itself sends noindex.
+        allow: ['/', '/official-lives/', '/share-preview/'],
         disallow: [
           '/account',
           '/account-access',
@@ -22,7 +24,6 @@ export default function robots(): MetadataRoute.Robots {
           '/lives/',
           '/unlisted/',
           '/official-unlisted/',
-          '/share-preview/',
           '/api/',
         ],
       },
