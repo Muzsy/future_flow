@@ -69,3 +69,20 @@ describe('shared link preview image', () => {
     });
   }
 });
+
+describe('web analytics beacon', () => {
+  it('loads only on the production origin', async () => {
+    const { webAnalyticsToken } = await import('../apps/web/lib/web-analytics');
+    expect(
+      webAnalyticsToken({ PUBLIC_SITE_URL: 'https://alterward.com' }),
+    ).toMatch(/^[a-f0-9]{32}$/);
+    for (const url of [
+      undefined,
+      '',
+      'http://127.0.0.1:4180',
+      'https://staging.alterward.com',
+      'not a url',
+    ])
+      expect(webAnalyticsToken({ PUBLIC_SITE_URL: url })).toBeNull();
+  });
+});

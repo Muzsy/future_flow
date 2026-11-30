@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { cookies } from 'next/headers';
 import { LOCALE_COOKIE, resolveEnabledLocale } from '@future-flow/contracts';
 import { LanguageProvider } from '../components/language-provider';
 import { translate } from '../lib/i18n';
+import { webAnalyticsToken } from '../lib/web-analytics';
 import { publicSiteOrigin } from '../lib/seo';
 import './globals.css';
 async function selectedLocale() {
@@ -29,10 +31,18 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const locale = await selectedLocale();
+  const analyticsToken = webAnalyticsToken();
   return (
     <html lang={locale}>
       <body>
         <LanguageProvider initialLocale={locale}>{children}</LanguageProvider>
+        {analyticsToken && (
+          <Script
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            strategy="afterInteractive"
+            data-cf-beacon={JSON.stringify({ token: analyticsToken })}
+          />
+        )}
       </body>
     </html>
   );
