@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   isPublicIndexablePath,
   publicIndexingAllowed,
@@ -84,5 +84,21 @@ describe('web analytics beacon', () => {
       'not a url',
     ])
       expect(webAnalyticsToken({ PUBLIC_SITE_URL: url })).toBeNull();
+  });
+});
+
+describe('robots.txt', () => {
+  it('lets link-preview images be fetched and keeps private paths closed', async () => {
+    vi.stubEnv('CLOSED_SITE_ENABLED', 'false');
+    try {
+      const { default: robots } = await import('../apps/web/app/robots');
+      const [rule] = [robots().rules].flat();
+      expect(rule!.allow).toContain('/share-preview/');
+      expect(rule!.disallow).not.toContain('/share-preview/');
+      for (const path of ['/account', '/billing', '/lives/', '/api/'])
+        expect(rule!.disallow).toContain(path);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
