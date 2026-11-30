@@ -69,6 +69,13 @@ class EnvTests(unittest.TestCase):
         env.validate_after({**BASE, 'SINGLE_PAGE_STORY_START': 'true', 'STORY_DIRECTIONS_ENABLED': 'true',
                             'NARRATIVE_PIPELINE_MODE': 'narrative-fiction-v2', 'NARRATIVE_FICTION_GENERATION': 'v9'})
 
+    def test_public_external_exposure_is_a_plain_switch(self):
+        self.assertEqual(env.validate_request(request(PUBLIC_EXTERNAL_EXPOSURE_ENABLED='true')),
+                         {'PUBLIC_EXTERNAL_EXPOSURE_ENABLED': 'true'})
+        with self.assertRaises(env.Refusal):
+            env.validate_request(request(PUBLIC_EXTERNAL_EXPOSURE_ENABLED='on'))
+        env.validate_after({**BASE, 'PUBLIC_EXTERNAL_EXPOSURE_ENABLED': 'true'})
+
     def test_the_resulting_environment_keeps_billing_complete_and_on(self):
         env.validate_after(BASE)
         for key, value in (('BILLING_ENFORCEMENT', 'false'), ('STRIPE_WEBHOOK_SECRET', ''),
