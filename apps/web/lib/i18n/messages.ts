@@ -56,12 +56,12 @@ export const en = {
   'auth.signInToContinue':
     'Sign in to continue your profile and open your life branches.',
   'auth.signIn': 'Sign in',
-  'home.eyebrow': 'The future is not set in stone',
+  'home.eyebrow': 'What if…?',
   'home.oneLife': 'One life.',
   'home.many': 'Many',
   'home.possibilities': 'possibilities.',
   'home.introduction':
-    "Alterward writes fictional 'what if' life stories with AI. Start from an everyday situation, choose a direction, and decide at every turning point how the story continues.",
+    'Write one line, like “What if I finally opened that bakery?”, or pick a ready-made situation. Alterward writes the first chapter of that fictional life with AI, and you decide at every turning point how it continues.',
   'home.start': 'Start your story',
   'home.howItWorks': 'How does it work?',
   'home.notes': 'Your first chapter is free · Private story · Ages 18+',
@@ -81,17 +81,17 @@ export const en = {
   'home.changeDescription':
     'The same starting point. A completely different rhythm.',
   'home.present': 'Your present',
-  'home.personalTitle': 'It starts with you',
+  'home.personalTitle': 'It starts with one line',
   'home.personalDescription':
-    'Your situation, the people who matter and the direction you choose give the story its foundation. A goal is optional.',
+    'Pick a ready-made situation or describe your own. There is no profile to fill in: the story works out the details.',
   'home.choiceTitle': 'You choose the direction',
   'home.choiceDescription':
-    'Make a choice, then continue the next six months of the same life. Explore another branch from an earlier decision.',
+    'Every chapter ends with a real decision. Continue the next months of the same life, or explore another branch from an earlier choice.',
   'home.privateTitle': 'Your story belongs to you',
   'home.privateDescription':
     'Private by default. Life branches are possible scenarios.',
   'home.illustrationNote':
-    'This illustration shows example possibilities. AI creates your personal life branch from your profile.',
+    'This illustration shows example possibilities. AI writes your life branch from the situation you choose.',
   'home.samplesTitle': 'Read a sample story',
   'home.samplesIntro':
     'Two complete four-chapter stories the engine wrote from an ordinary starting point, with a choice at the end of every chapter. No account needed.',
@@ -524,12 +524,12 @@ export const hu: Record<MessageKey, string> = {
   'auth.signInToContinue':
     'Jelentkezz be, hogy folytathasd a profilodat és megnyithasd az életágaidat.',
   'auth.signIn': 'Bejelentkezés',
-  'home.eyebrow': 'A jövő nincs kőbe vésve',
+  'home.eyebrow': 'Mi lenne, ha…?',
   'home.oneLife': 'Egy élet.',
   'home.many': 'Több',
   'home.possibilities': 'lehetőség.',
   'home.introduction':
-    'Az Alterward mesterséges intelligenciával ír kitalált „mi lett volna, ha” élettörténeteket. Egy hétköznapi helyzetből indulsz, irányt választasz, és minden fordulópontnál te döntöd el, hogyan folytatódik a történet.',
+    'Írj le egy mondatot, például: „Mi lenne, ha végre megnyitnám azt a pékséget?”, vagy válassz egy kész helyzetet. Az Alterward mesterséges intelligenciával megírja ennek a kitalált életnek az első fejezetét, és minden fordulópontnál te döntöd el, hogyan folytatódik.',
   'home.start': 'Elkezdem a történetem',
   'home.howItWorks': 'Hogyan működik?',
   'home.notes': 'Az első fejezet ingyenes · Privát történet · 18 év felett',
@@ -548,17 +548,17 @@ export const hu: Record<MessageKey, string> = {
   'home.changeTitle': 'Apró változások.',
   'home.changeDescription': 'Ugyanaz a kiindulópont. Egy egészen más ritmus.',
   'home.present': 'A te jelened',
-  'home.personalTitle': 'Belőled indul ki',
+  'home.personalTitle': 'Egy mondatból indul',
   'home.personalDescription':
-    'Élethelyzeted, a fontos emberek és a választott irány adják a történet alapját. Célt nem kötelező megadni.',
+    'Válassz kész helyzetet, vagy írd le a sajátodat. Nincs kitöltendő profil: a részleteket a történet dolgozza ki.',
   'home.choiceTitle': 'Te választod az irányt',
   'home.choiceDescription':
-    'Válassz, majd folytasd ugyanazt az életet a következő hat hónappal. Egy korábbi döntésből másik ágat is indíthatsz.',
+    'Minden fejezet egy valódi döntéssel zárul. Folytasd ugyanazt az életet a következő hónapokban, vagy nyiss új ágat egy korábbi döntéstől.',
   'home.privateTitle': 'A történeted a tiéd',
   'home.privateDescription':
     'Privát alapállapot. Az életágak lehetséges forgatókönyvek.',
   'home.illustrationNote':
-    'Az illusztráció példalehetőségeket szemléltet. A személyes életágadat az AI a profilod alapján készíti el.',
+    'Az illusztráció példa-lehetőségeket mutat. Az életágadat az AI a választott helyzetből írja meg.',
   'home.samplesTitle': 'Olvass bele egy mintatörténetbe',
   'home.samplesIntro':
     'Két teljes, négyfejezetes történet, amelyet a motor egy hétköznapi kiindulópontból írt, minden fejezet végén egy döntéssel. Regisztráció nélkül olvasható (angol nyelvű).',
