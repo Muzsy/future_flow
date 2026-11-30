@@ -67,6 +67,7 @@ ALLOWED = {
     'STORY_DIRECTION_POLITICS_ENABLED': lambda v: v in ('true', 'false'),
     'STORY_DIRECTION_POLITICS_COHORT_USER_IDS': story_cohort,
     'SINGLE_PAGE_STORY_START': lambda v: v in ('true', 'false'),
+    'PUBLIC_EXTERNAL_EXPOSURE_ENABLED': lambda v: v in ('true', 'false'),
     'CLOUDFLARE_ACCESS_TEAM_DOMAIN': lambda v: re.fullmatch(r'[a-z0-9][a-z0-9-]{0,62}\.cloudflareaccess\.com',
                                                            v) is not None,
     'CLOUDFLARE_ACCESS_AUD': lambda v: HEX64.fullmatch(v) is not None,
