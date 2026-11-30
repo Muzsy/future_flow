@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { LOCALE_COOKIE, resolveEnabledLocale } from '@future-flow/contracts';
 import { LanguageProvider } from '../components/language-provider';
 import { translate } from '../lib/i18n';
+import { publicSiteOrigin } from '../lib/seo';
 import './globals.css';
 async function selectedLocale() {
   return resolveEnabledLocale((await cookies()).get(LOCALE_COOKIE)?.value);
@@ -10,6 +11,8 @@ async function selectedLocale() {
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await selectedLocale();
   return {
+    // Absolute URLs for the file-based Open Graph and Twitter images.
+    metadataBase: new URL(publicSiteOrigin()),
     title: translate(locale, 'metadata.title'),
     description: translate(locale, 'metadata.description'),
     robots: { index: false, follow: false, noarchive: true },
