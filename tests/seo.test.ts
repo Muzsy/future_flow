@@ -50,3 +50,22 @@ describe('public SEO indexing helpers', () => {
     expect(publicSiteOrigin({})).toBe('https://alterward.com');
   });
 });
+
+describe('shared link preview image', () => {
+  const app = new URL('../apps/web/app/', import.meta.url);
+  for (const name of ['opengraph-image', 'twitter-image']) {
+    it(`${name} is a 1200x630 PNG with alt text`, async () => {
+      const { readFile } = await import('node:fs/promises');
+      const png = await readFile(new URL(`${name}.png`, app));
+      expect(png.subarray(1, 4).toString('ascii')).toBe('PNG');
+      expect(png.readUInt32BE(16)).toBe(1200);
+      expect(png.readUInt32BE(20)).toBe(630);
+      expect(png.length).toBeLessThan(5 * 1024 * 1024);
+      const alt = (
+        await readFile(new URL(`${name}.alt.txt`, app), 'utf8')
+      ).trim();
+      expect(alt.length).toBeGreaterThan(10);
+      expect(alt.length).toBeLessThanOrEqual(420);
+    });
+  }
+});
