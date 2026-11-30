@@ -159,6 +159,18 @@ def remote_release(command, image, commit, pr, approved=None):
     return out.returncode, out.stdout
 
 
+def failure_detail(stdout):
+    """The last JSON line of a failed reviewed tool (offsite.py prints no secrets)."""
+    text = stdout.decode('utf-8', 'replace') if isinstance(stdout, bytes) else (stdout or '')
+    for line in reversed(text.splitlines()):
+        if line.startswith('{'):
+            try:
+                return {'detail': json.loads(line)}
+            except ValueError:
+                return {}
+    return {}
+
+
 def main(argv):
     parser = argparse.ArgumentParser()
     parser.add_argument('--commit', required=True)
@@ -204,7 +216,8 @@ def main(argv):
         print(output, end='')
         return code
     except subprocess.CalledProcessError as error:
-        print(json.dumps({'ok': False, 'error': 'CalledProcessError', 'step': ' '.join(error.cmd[:2])}))
+        print(json.dumps({'ok': False, 'error': 'CalledProcessError', 'step': ' '.join(error.cmd[:2]),
+                          **failure_detail(error.stdout)}))
         return 1
     except Exception as error:
         print(json.dumps({'ok': False, 'error': type(error).__name__, 'message': str(error)[:300]}))
