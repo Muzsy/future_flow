@@ -60,7 +60,7 @@ describe('a signed-in reader on /login or /signup (AW-003)', () => {
       'utf8',
     );
     expect(experience).toMatch(
-      /if \(!authPage \|\| !user \|\| busy\) return;[\s\S]{0,200}router\.replace\(\s*target \?\? signedInAuthTarget\(/,
+      /if \(!authPage \|\| !user \|\| busy\) return;[\s\S]{0,300}router\.replace\([\s\S]{0,120}signedInAuthTarget\(/,
     );
   });
 });

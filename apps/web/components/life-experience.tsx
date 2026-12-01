@@ -34,7 +34,13 @@ import { FeedbackForm } from './feedback-form';
 import { LifeDeletionControl } from './life-deletion-control';
 import { PublicForkOrigin } from './public-fork-origin';
 import { PersonalScenarioOrigin } from './personal-scenario-origin';
-import { QuickStoryStart, detailedBackTarget } from './quick-story-start';
+import {
+  QuickStoryStart,
+  detailedBackTarget,
+  quickStoryGroups,
+  selectOwnSituation,
+} from './quick-story-start';
+import { takePendingPremise } from '../lib/pending-premise';
 import {
   AddressField,
   blankStory,
@@ -281,6 +287,43 @@ export function LifeExperience({
   const [tab, setTab] = useState<'story' | 'timeline'>('story');
   const readMarkers = useRef(new Map<string, HTMLDivElement>()),
     trackedStart = useRef(false);
+  // A "What if…?" line written on the home page before signing in starts the
+  // quick story start as the reader's own situation, once.
+  const appliedPendingPremise = useRef(false);
+  useEffect(() => {
+    if (
+      appliedPendingPremise.current ||
+      page !== 'start' ||
+      !singlePageStoryStart ||
+      !hydrated.current ||
+      !consent ||
+      loading ||
+      saveBlocked.current ||
+      !storyAccess?.enabled ||
+      !setup.story
+    )
+      return;
+    appliedPendingPremise.current = true;
+    const premise = takePendingPremise();
+    if (!premise) return;
+    const groups = quickStoryGroups(storyAccess);
+    setDetailedStoryStart(false);
+    setSetup((current) =>
+      current.story
+        ? {
+            ...current,
+            story: {
+              ...selectOwnSituation(
+                current.story,
+                groups,
+                current.story.direction ?? null,
+              ),
+              startingSituation: { id: 'custom', note: premise },
+            },
+          }
+        : current,
+    );
+  }, [page, singlePageStoryStart, consent, loading, storyAccess, setup.story]);
   useEffect(() => {
     if (page === 'start' && consent && !loading && !trackedStart.current) {
       trackedStart.current = true;
