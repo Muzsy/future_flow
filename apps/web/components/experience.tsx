@@ -858,6 +858,7 @@ export function Experience({
                 userId={identity.id}
                 sharedEnabled={sharedEnabled}
                 singlePageStoryStart={singlePageStoryStart}
+                publicationsEnabled={publicAreas.publications}
               />
             )}
             {page === 'connections' && user && (

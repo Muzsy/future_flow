@@ -26,6 +26,8 @@ Ez a dokumentum a fejlesztési főág állapotát és az utolsó igazolt operat�
 | A robots.txt engedi a `/share-preview/` képeket | [#250](https://github.com/Muzsy/future_flow/pull/250) `b3c473a` | `3b40941f…`, `sha256:47af3861…` | A közösségi oldalak így letöltik a történetek előnézeti képét. A képek `noindex` fejléccel mennek. |
 | Kiadáskor néha elbukott a külső mentés lépése | [#251](https://github.com/Muzsy/future_flow/pull/251) `9c4476a` | — (helyi operátori eszköz) | Ok: az ideiglenes PostgreSQL indulási versenyhelyzete. Az `offsite.py` megvárja a `pg_isready`-t, a `ship.py` hibánál kiírja a bukott eszköz utolsó üzenetét. |
 | Kijelentkezve a `/discover` belépésre hív, és a két mintatörténetre mutat | [#252](https://github.com/Muzsy/future_flow/pull/252) `23fa34a` | `f707bbc8…`, `sha256:be0a75bc…` | Korábban hibaüzenetet adott. Kiadva 2026-12-01-én, böngészőben ellenőrizve. |
+| A Google látja a mintatörténetek szövegét: a robots.txt engedi a `/api/public/official-lives/` útvonalat | [#255](https://github.com/Muzsy/future_flow/pull/255) `f2e5eed` | `68264adb…`, `sha256:86f51f34…` | Korábban a Search Console „soft 404”-nek látta őket. Kiadás után mindkettőre elfogadott indexelési kérés, a sitemap újraküldve. |
+| Belépett olvasó nem kap újra regisztrációs vagy belépési űrlapot; a „Prepare a story copy” csak bekapcsolt közzétételnél látszik; a kikapcsolt funkciók listája a ROADMAP-ban | [#256](https://github.com/Muzsy/future_flow/pull/256) | kiadásra vár | Audit AW-003 és AW-001. `/signup` → `/start`, `/login` → `/lives`, kivéve érvényes `returnTo` esetén. |
 
 Kapcsolók és beállítások élesben (2026-12-01):
 
@@ -68,6 +70,7 @@ Kapcsolódó dokumentáció:
 - [Kiadás az éles gépen](../deploy/prod/README.md): a `ship.py`, az `env.py` és az `offsite.py` használata.
 - [Az új éles gép felépítése](plans/055_production_vps_staging_HU.md).
 - [Nyilvános történetek kereshetővé tétele](EXTERNAL_PUBLIC_EXPOSURE_REPORT_HU.md): a `curation:exposure` parancs.
+- [Kész, de kikapcsolt funkciók](ROADMAP_HU.md#kész-de-kikapcsolt-funkciók--állapot-2026-12-01): az éles kapcsolók listája, és mi kell a bekapcsolásukhoz.
 - A repón kívül, a tulajdonos gépén:
   - `~/projects/Alterward-tesztelesi-audit.md`: részletes, dátumozott napló minden kiadásról és ellenőrzésről;
   - `~/projects/Alterward-inditasi-anyagok.md`: az indulási posztok szövege és a csatornánkénti `ref` linkek.
