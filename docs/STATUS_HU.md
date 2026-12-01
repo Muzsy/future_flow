@@ -62,6 +62,16 @@ Eredmény 2026-12-01-ig:
 - Az indulási posztok még nem jelentek meg, és a Google indexelése napokat vesz igénybe.
 - Az első új regisztrációnál fel kell tölteni az OpenAI-egyenleget. Egy ingyenes első fejezet kb. 0,25–0,34 USD.
 
+Kapcsolódó dokumentáció:
+
+- [A gyors indító terve és a `SINGLE_PAGE_STORY_START` kapcsoló](plans/049_story_directions/049_story_directions_01_product_ux_hu.md#egyképernyős-indító-single_page_story_start).
+- [Kiadás az éles gépen](../deploy/prod/README.md): a `ship.py`, az `env.py` és az `offsite.py` használata.
+- [Az új éles gép felépítése](plans/055_production_vps_staging_HU.md).
+- [Nyilvános történetek kereshetővé tétele](EXTERNAL_PUBLIC_EXPOSURE_REPORT_HU.md): a `curation:exposure` parancs.
+- A repón kívül, a tulajdonos gépén:
+  - `~/projects/Alterward-tesztelesi-audit.md`: részletes, dátumozott napló minden kiadásról és ellenőrzésről;
+  - `~/projects/Alterward-inditasi-anyagok.md`: az indulási posztok szövege és a csatornánkénti `ref` linkek.
+
 **Egyképernyős Start a life — éles, 2026-11-25:** a [#240](https://github.com/Muzsy/future_flow/pull/240) (`b24dca1`) a `4a4b2c09…` kiadási kártyával élesben fut. Az `env.py` `a4fc3598…` kártyája minden felhasználónak bekapcsolta a `SINGLE_PAGE_STORY_START` kapcsolót. Kész kezdőhelyzet vagy saját premissza után az első fejezet egy indítással elérhető. A részletes indító megmarad. Visszaút: a kapcsoló `false` értéke. [Részletek](plans/049_story_directions/049_story_directions_01_product_ux_hu.md#egyképernyős-indító-single_page_story_start).
 
 **Előfizetői meghívó — fejlesztési ág, 2026-11-10, nem éles:** a `main` (`0bbdb06`, Gen 8, 040 séma) fölött elkészült a séma nélküli előfizetői meghívó: aláírt, állapot nélküli meghívó-token, zárt hullámban is érvényes admission (publikus hely és kedvezmény nélkül) és egy nem lejáró, a havi keret után fogyó +1 ajándék fejezet a meglévő grant-táblában. Lokálisan igazolt (PGlite és valódi többkapcsolatos PostgreSQL verseny/holtpont teszt); A web-felület (billing-kártya meghívólinkkel, meghívó fogadása a belépésnél, kódmező a „megtelt” oldalon, magyarul és angolul) a tulajdonos által jóváhagyott szöveggel elkészült; a meghívó szabályai az ÁSZF-módosítás részei lesznek (külön ág). Független review, image release és éles ellenőrzés nincs. Részletek: [ADR-011](decisions/ADR-011-invitation-service-access.md). Ez a bejegyzés nem pótolja a Gen 2–8 állapotfrissítést, amely ebben a dokumentumban még hiányzik.
