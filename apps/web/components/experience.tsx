@@ -4,7 +4,7 @@ import { usePublicCapabilities } from '../lib/public-capabilities';
 import { TERMS_ACCEPTANCE_VERSION } from '@future-flow/contracts';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { publicReturnPath } from '../lib/public-return';
+import { publicReturnPath, signedInAuthTarget } from '../lib/public-return';
 import { PrivacyNotice } from './privacy-notice';
 import {
   ArrowUpRight,
@@ -295,13 +295,18 @@ export function Experience({
     setNotice('');
     router.push(path);
   };
+  // A reader who is already signed in never sees the sign-in or registration
+  // form again (AW-003: a sample story's "Start your own story" opened the
+  // registration form). A sign-in in progress (`busy`) navigates on its own.
   useEffect(() => {
-    if (!authPage || !user) return;
+    if (!authPage || !user || busy) return;
     const target = publicReturnPath(
       new URLSearchParams(window.location.search).get('returnTo'),
     );
-    if (target) router.replace(target);
-  }, [authPage, user, router]);
+    router.replace(
+      target ?? signedInAuthTarget(page === 'signup' ? 'signup' : 'login'),
+    );
+  }, [authPage, user, busy, page, router]);
   useEffect(() => {
     if (!authConfigured) {
       setAuthReady(true);
