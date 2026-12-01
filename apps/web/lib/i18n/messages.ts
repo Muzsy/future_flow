@@ -64,6 +64,13 @@ export const en = {
     'Write one line, like “What if I finally opened that bakery?”, or pick a ready-made situation. Alterward writes the first chapter of that fictional life with AI, and you decide at every turning point how it continues.',
   'home.start': 'Start your story',
   'home.howItWorks': 'How does it work?',
+  'home.whatIfLabel': 'Your own “What if…?” (optional)',
+  'home.whatIfPlaceholder': 'What if I finally opened that bakery?',
+  'home.whatIfHint':
+    'Leave it empty to pick a ready-made situation. Your line stays in this browser until you start the story.',
+  'home.whatIfTooShort': 'Write at least 10 characters, or leave it empty.',
+  'auth.pendingPremise':
+    'Your line is saved in this browser. After you sign in, your story starts from it:',
   'home.notes': 'Your first chapter is free · Private story · Ages 18+',
   'home.freeChapter': 'Your first chapter is free after you sign up.',
   'home.fictionNote': 'These are works of fiction, not predictions or advice.',
@@ -113,6 +120,7 @@ export const en = {
     'Sign-in is being prepared. It will be available after the Supabase project is configured.',
   'auth.email': 'Email',
   'auth.password': 'Password',
+  'auth.passwordRule': 'At least 10 characters.',
   'common.pleaseWait': 'One moment…',
   'auth.createAccount': 'Create account',
   'auth.haveAccount': 'I already have an account',
@@ -532,6 +540,13 @@ export const hu: Record<MessageKey, string> = {
     'Írj le egy mondatot, például: „Mi lenne, ha végre megnyitnám azt a pékséget?”, vagy válassz egy kész helyzetet. Az Alterward mesterséges intelligenciával megírja ennek a kitalált életnek az első fejezetét, és minden fordulópontnál te döntöd el, hogyan folytatódik.',
   'home.start': 'Elkezdem a történetem',
   'home.howItWorks': 'Hogyan működik?',
+  'home.whatIfLabel': 'A saját „Mi lenne, ha…?” sorod (nem kötelező)',
+  'home.whatIfPlaceholder': 'Mi lenne, ha végre megnyitnám a pékséget?',
+  'home.whatIfHint':
+    'Ha üresen hagyod, kész kezdőhelyzetet választhatsz. A sorod ebben a böngészőben marad, amíg el nem indítod a történetet.',
+  'home.whatIfTooShort': 'Írj legalább 10 karaktert, vagy hagyd üresen.',
+  'auth.pendingPremise':
+    'A sorodat ebben a böngészőben megjegyeztük. Belépés után a történeted ebből indul:',
   'home.notes': 'Az első fejezet ingyenes · Privát történet · 18 év felett',
   'home.freeChapter': 'Regisztráció után az első fejezet ingyenes.',
   'home.fictionNote': 'Ezek kitalált történetek, nem jóslatok és nem tanácsok.',
@@ -580,6 +595,7 @@ export const hu: Record<MessageKey, string> = {
     'A belépés előkészítés alatt áll. A szolgáltatás a Supabase-projekt beállítása után indul.',
   'auth.email': 'E-mail',
   'auth.password': 'Jelszó',
+  'auth.passwordRule': 'Legalább 10 karakter.',
   'common.pleaseWait': 'Egy pillanat…',
   'auth.createAccount': 'Fiók létrehozása',
   'auth.haveAccount': 'Már van fiókom',

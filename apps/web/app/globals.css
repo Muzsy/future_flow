@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root {
   --bg: #f5f4ef;
   --paper: #fffefa;
@@ -21,7 +20,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-body), 'DM Sans', sans-serif;
   font-size: 15px;
 }
 button,
@@ -62,7 +61,7 @@ p {
 h1,
 h2,
 h3 {
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font-heading), 'Manrope', sans-serif;
 }
 header {
   height: 84px;
@@ -2049,5 +2048,59 @@ a.primary {
   .sample-cta.compact {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+.what-if {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  margin-top: 28px;
+}
+.what-if label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.what-if-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.what-if-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: #fff;
+  color: var(--ink);
+  padding: 12px 18px;
+}
+.what-if-row input[aria-invalid='true'] {
+  border-color: #984a3c;
+}
+.what-if small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.what-if small.what-if-error {
+  color: #984a3c;
+}
+.what-if + .hero-actions {
+  margin-top: 14px;
+}
+.what-if-saved p {
+  margin-bottom: 6px;
+}
+.what-if-saved q {
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 550px) {
+  .what-if-row {
+    flex-direction: column;
+  }
+  .what-if-row .primary {
+    justify-content: center;
   }
 }

@@ -5,6 +5,12 @@ import { TERMS_ACCEPTANCE_VERSION } from '@future-flow/contracts';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { publicReturnPath, signedInAuthTarget } from '../lib/public-return';
+import {
+  PREMISE_MAX,
+  peekPendingPremise,
+  premiseReady,
+  savePendingPremise,
+} from '../lib/pending-premise';
 import { PrivacyNotice } from './privacy-notice';
 import {
   ArrowUpRight,
@@ -246,6 +252,13 @@ export function Experience({
   }, [page, authPage, allowSignup, router]);
   const [captchaToken, setCaptchaToken] = useState(''),
     [captchaReset, setCaptchaReset] = useState(0);
+  // The home page "What if…?" line, kept in this browser until the story start.
+  const [whatIf, setWhatIf] = useState(''),
+    [whatIfShort, setWhatIfShort] = useState(false),
+    [pendingPremise, setPendingPremise] = useState<string | null>(null);
+  useEffect(() => {
+    setPendingPremise(authPage ? peekPendingPremise() : null);
+  }, [authPage]);
   const [email, setEmail] = useState(''),
     [password, setPassword] = useState('');
   const [adult, setAdult] = useState(false),
@@ -304,7 +317,10 @@ export function Experience({
       new URLSearchParams(window.location.search).get('returnTo'),
     );
     router.replace(
-      target ?? signedInAuthTarget(page === 'signup' ? 'signup' : 'login'),
+      target ??
+        (peekPendingPremise()
+          ? '/start'
+          : signedInAuthTarget(page === 'signup' ? 'signup' : 'login')),
     );
   }, [authPage, user, busy, page, router]);
   useEffect(() => {
@@ -449,7 +465,7 @@ export function Experience({
         if (error) throw error;
       }
       setPassword('');
-      navigate(target ?? '/lives');
+      navigate(target ?? (peekPendingPremise() ? '/start' : '/lives'));
     });
     setCaptchaReset((value) => value + 1);
   }
@@ -883,22 +899,55 @@ export function Experience({
                       {t('home.many')} <em>{t('home.possibilities')}</em>
                     </h1>
                     <p className="intro">{t('home.introduction')}</p>
-                    <div className="hero-actions">
-                      <button
-                        className="primary"
-                        onClick={() =>
-                          navigate(
-                            user
-                              ? '/start'
-                              : allowSignup
-                                ? '/signup'
-                                : '/login',
-                          )
+                    <form
+                      className="what-if"
+                      noValidate
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const line = whatIf.trim();
+                        if (line && !premiseReady(line)) {
+                          setWhatIfShort(true);
+                          return;
                         }
+                        if (line) savePendingPremise(line);
+                        navigate(
+                          user ? '/start' : allowSignup ? '/signup' : '/login',
+                        );
+                      }}
+                    >
+                      <label htmlFor="what-if-line">
+                        {t('home.whatIfLabel')}
+                      </label>
+                      <div className="what-if-row">
+                        <input
+                          id="what-if-line"
+                          type="text"
+                          maxLength={PREMISE_MAX}
+                          autoComplete="off"
+                          placeholder={t('home.whatIfPlaceholder')}
+                          value={whatIf}
+                          aria-describedby="what-if-hint"
+                          aria-invalid={whatIfShort || undefined}
+                          onChange={(event) => {
+                            setWhatIf(event.target.value);
+                            setWhatIfShort(false);
+                          }}
+                        />
+                        <button className="primary" type="submit">
+                          {t('home.start')}
+                          <ArrowUpRight size={17} />
+                        </button>
+                      </div>
+                      <small
+                        id="what-if-hint"
+                        className={whatIfShort ? 'what-if-error' : undefined}
                       >
-                        {t('home.start')}
-                        <ArrowUpRight size={17} />
-                      </button>
+                        {whatIfShort
+                          ? t('home.whatIfTooShort')
+                          : t('home.whatIfHint')}
+                      </small>
+                    </form>
+                    <div className="hero-actions">
                       <button
                         className="text-button"
                         onClick={() =>
@@ -1045,6 +1094,12 @@ export function Experience({
                     {t('referral.signupNotice')}
                   </p>
                 )}
+                {pendingPremise && (
+                  <div className="notice success what-if-saved" role="status">
+                    <p>{t('auth.pendingPremise')}</p>
+                    <q>{pendingPremise}</q>
+                  </div>
+                )}
                 {!authConfigured ? (
                   <div className="notice">{t('auth.notConfigured')}</div>
                 ) : (
@@ -1074,7 +1129,15 @@ export function Experience({
                         }
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
+                        aria-describedby={
+                          signup ? 'signup-password-rule' : undefined
+                        }
                       />
+                      {signup && (
+                        <small id="signup-password-rule">
+                          {t('auth.passwordRule')}
+                        </small>
+                      )}
                     </label>
                     {turnstileSiteKey !== null && (
                       <>
