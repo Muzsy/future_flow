@@ -101,4 +101,21 @@ describe('robots.txt', () => {
       vi.unstubAllEnvs();
     }
   });
+
+  it('lets crawlers render official story pages from the public API', async () => {
+    vi.stubEnv('CLOSED_SITE_ENABLED', 'false');
+    try {
+      const { default: robots } = await import('../apps/web/app/robots');
+      const [rule] = [robots().rules].flat();
+      const allow = [rule!.allow].flat();
+      expect(allow).toContain('/api/public/official-lives/');
+      // Only the official story reads open up; the rest of the API stays closed.
+      expect(allow.filter((path) => path?.startsWith('/api/'))).toEqual([
+        '/api/public/official-lives/',
+      ]);
+      expect(rule!.disallow).toContain('/api/');
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

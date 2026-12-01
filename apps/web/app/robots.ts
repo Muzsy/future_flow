@@ -16,7 +16,15 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         // Link-preview images stay crawlable so social cards (X, Facebook,
         // Slack) can fetch them; each response itself sends noindex.
-        allow: ['/', '/official-lives/', '/share-preview/'],
+        // Official story pages load their text from the public API in the
+        // browser, so Googlebot must fetch it to render them; the longer
+        // allow wins over `/api/`, and the JSON itself sends noindex.
+        allow: [
+          '/',
+          '/official-lives/',
+          '/share-preview/',
+          '/api/public/official-lives/',
+        ],
         disallow: [
           '/account',
           '/account-access',
