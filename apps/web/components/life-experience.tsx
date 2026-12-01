@@ -187,6 +187,7 @@ export function LifeExperience({
   userId,
   sharedEnabled = false,
   singlePageStoryStart = false,
+  publicationsEnabled = false,
 }: {
   page: string;
   id?: string;
@@ -194,6 +195,8 @@ export function LifeExperience({
   userId: string;
   sharedEnabled?: boolean;
   singlePageStoryStart?: boolean;
+  /** Server switch PUBLICATIONS_ENABLED: sharing an own story publicly. */
+  publicationsEnabled?: boolean;
 }) {
   const { locale } = useLanguage(),
     m = lifeMessages[locale],
@@ -2033,7 +2036,11 @@ export function LifeExperience({
           </h1>
         </div>
         <div className="page-head-actions">
-          {detail.periods.length > 0 &&
+          {/* Preparing a public copy leads to publishing, so it shows only
+              while publishing is switched on (see ROADMAP_HU.md, "Kész, de
+              kikapcsolt funkciók"); it comes back with the switch. */}
+          {publicationsEnabled &&
+            detail.periods.length > 0 &&
             b.status !== 'generating' &&
             b.status !== 'failed' &&
             (detail.publicationBlocker ? (
