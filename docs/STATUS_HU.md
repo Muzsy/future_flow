@@ -1,7 +1,7 @@
 ---
 status: canonical
 owner: project
-last_reviewed: 2026-11-06
+last_reviewed: 2026-12-01
 related:
   - ROADMAP_HU.md
   - DEVELOPMENT_PLAN_HU.md
@@ -14,6 +14,53 @@ related:
 Ez a dokumentum a fejlesztési főág állapotát és az utolsó igazolt operatív eredményt külön kezeli. A dokumentációfrissítés nem production deployment és nem friss élő health-ellenőrzés.
 
 ## Kiadási és bétaállapot
+
+**Felhasználószerzés és kiadások — 2026-11-25 – 2026-12-01, éles:** a gyors indító élesítése után az alábbi változások kerültek élesbe. Mindegyik `ship.py`-kártyával ment ki, előtte friss mentéssel és ellenőrzött visszaállítással.
+
+| Mi | PR / commit | Kártya, image | Megjegyzés |
+| --- | --- | --- | --- |
+| A részletes indítóból vissza lehet lépni a gyors indítóra | [#242](https://github.com/Muzsy/future_flow/pull/242) `9263f85` | `64c6912b…`, `sha256:c7cfa0cd…` | Látható „← Back to quick start” gomb. A „Back” az első lépésen is visszavisz. |
+| A főoldal kereshető: `index, follow`, kanonikus cím, robots.txt, sitemap | [#243](https://github.com/Muzsy/future_flow/pull/243) `6cb58f0` | `f10fe433…`, `sha256:91841a16…` | A privát útvonalak tiltva maradtak. |
+| Megosztási kép (OG/Twitter), új főoldali szöveg („What if…?”), az `env.py` kezeli a `PUBLIC_EXTERNAL_EXPOSURE_ENABLED` kulcsot, időzített teszt javítása | [#246](https://github.com/Muzsy/future_flow/pull/246), [#248](https://github.com/Muzsy/future_flow/pull/248), [#247](https://github.com/Muzsy/future_flow/pull/247), [#245](https://github.com/Muzsy/future_flow/pull/245); `30d1a75` | `56eeca4d…`, `sha256:545049ad…` | Az éles `/srv/alterward/app` is `30d1a75`-re frissült, az előző `app.prev-b24dca1` néven megmaradt. |
+| Sütimentes látogatásmérés (Cloudflare Web Analytics) | [#249](https://github.com/Muzsy/future_flow/pull/249) `dedadce` | `c82d1ff8…`, `sha256:27691c3d…` | Csak a `https://alterward.com` címen töltődik be. Az adatvédelmi tájékoztató angolul és magyarul leírja. |
+| A robots.txt engedi a `/share-preview/` képeket | [#250](https://github.com/Muzsy/future_flow/pull/250) `b3c473a` | `3b40941f…`, `sha256:47af3861…` | A közösségi oldalak így letöltik a történetek előnézeti képét. A képek `noindex` fejléccel mennek. |
+| Kiadáskor néha elbukott a külső mentés lépése | [#251](https://github.com/Muzsy/future_flow/pull/251) `9c4476a` | — (helyi operátori eszköz) | Ok: az ideiglenes PostgreSQL indulási versenyhelyzete. Az `offsite.py` megvárja a `pg_isready`-t, a `ship.py` hibánál kiírja a bukott eszköz utolsó üzenetét. |
+| Kijelentkezve a `/discover` belépésre hív, és a két mintatörténetre mutat | [#252](https://github.com/Muzsy/future_flow/pull/252) `23fa34a` | `f707bbc8…`, `sha256:be0a75bc…` | Korábban hibaüzenetet adott. Kiadva 2026-12-01-én, böngészőben ellenőrizve. |
+
+Kapcsolók és beállítások élesben (2026-12-01):
+
+- `SINGLE_PAGE_STORY_START=true`: `env.py`, kártya `a4fc3598…`.
+- `PUBLIC_EXTERNAL_EXPOSURE_ENABLED=true`: `env.py`, kártya `b7218708…`.
+- `PUBLICATIONS_ENABLED=false`: az olvasók nem tehetnek közzé történetet.
+- Nyílt admission: 53 hely, ebből 3 foglalt.
+
+Kereshetőség:
+
+- A Google Search Console-ban az `alterward.com` tartomány szintű tulajdonként van igazolva, a Cloudflare DNS-be felvett `google-site-verification` TXT rekorddal.
+- A `https://alterward.com/sitemap.xml` be van küldve, a Google beolvasta.
+- Kereshető a főoldal és két mintatörténet:
+  - „Long Enough to Unpack”: `official-54fea70a4812b23a3a6cc041af4dfc7f`;
+  - „Who Releases the Truck”: `official-e8acd32f71ecfb23ace2c4151c53daa1`.
+- A két mintatörténetet a `curation:exposure` parancs tette `index` módba, permission revision 1.
+- A többi 16 hivatalos történet tulajdonosi döntésre `none` módban maradt.
+
+Mérés:
+
+- A Cloudflare Web Analytics adatai az `alterward.com` oldalnál láthatók. A mérőkód a weboldalba van építve (`apps/web/lib/web-analytics.ts`).
+- A regisztrációk számát az `admissionUsed` mutatja, a `scripts/prod/service.py status` kimenetében.
+
+Regisztrációfigyelő a tulajdonos gépén:
+
+- Óránként fut, csak olvas. A `~/.local/bin/alterward-signup-watch.sh` szkriptet a `systemd --user` `alterward-signup-watch.timer` indítja.
+- SSH-n lefuttatja a `service.py status`-t az éles gépen, és ha az `admissionUsed` nőtt, asztali értesítést küld.
+- Napló és állapot: `~/.local/state/alterward-signup-watch/`.
+- Leállítás: `systemctl --user disable --now alterward-signup-watch.timer`.
+
+Eredmény 2026-12-01-ig:
+
+- Külső látogató 0, új regisztráció 0.
+- Az indulási posztok még nem jelentek meg, és a Google indexelése napokat vesz igénybe.
+- Az első új regisztrációnál fel kell tölteni az OpenAI-egyenleget. Egy ingyenes első fejezet kb. 0,25–0,34 USD.
 
 **Egyképernyős Start a life — éles, 2026-11-25:** a [#240](https://github.com/Muzsy/future_flow/pull/240) (`b24dca1`) a `4a4b2c09…` kiadási kártyával élesben fut. Az `env.py` `a4fc3598…` kártyája minden felhasználónak bekapcsolta a `SINGLE_PAGE_STORY_START` kapcsolót. Kész kezdőhelyzet vagy saját premissza után az első fejezet egy indítással elérhető. A részletes indító megmarad. Visszaút: a kapcsoló `false` értéke. [Részletek](plans/049_story_directions/049_story_directions_01_product_ux_hu.md#egyképernyős-indító-single_page_story_start).
 
@@ -161,7 +208,7 @@ A korábbi 10 USD / 3 tesztelős béta-döntés nem indít új ablakot vagy kere
 
 Az átadás szerint az external availability workflow privát health-projection ellenőrzése 2026-10-14 óta hibás, a publikus része sikeres volt. Friss futás/szerverdiagnózis itt nem történt; az ok és a helyreállítás igazolása az N09 előtt nyitott feladat.
 
-Az árazás, havi fejezetmennyiség, billing és szélesebb pilot külön döntés. Shared és nyilvános launch nincs engedélyezve.
+Állapot 2026-12-01: a regisztráció nyílt admissionnel bárki előtt nyitva van (53 hely). A felületen az első fejezet ingyenes, utána havi 8 fejezet 14,99 USD. Az első tíz felhasználó indulási árat kap: három fizetett hónapig havi 5 fejezet 9,99 USD-ért. A történetek nyilvános közzététele (`PUBLICATIONS_ENABLED`) kikapcsolva marad, ez külön döntés.
 
 ## Részletes források
 
