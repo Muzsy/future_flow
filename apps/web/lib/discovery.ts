@@ -31,3 +31,14 @@ export function discoveryLifeLink(raw: DiscoveryCard) {
   const card = discoveryCardSchema.parse(raw);
   return `/${card.classification === 'official' ? 'official-lives' : 'lives'}/${card.slug}`;
 }
+
+// How the Discover page treats a failed list request. Signed-out visitors get
+// 401 in the service profile (the list is for members); they see the way in
+// and the public samples instead of an error.
+export function discoveryFailure(
+  status: number,
+): 'signed-out' | 'closed' | 'error' {
+  if (status === 401) return 'signed-out';
+  if (status === 404) return 'closed';
+  return 'error';
+}

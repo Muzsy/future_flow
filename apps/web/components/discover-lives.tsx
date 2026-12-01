@@ -12,12 +12,17 @@ import {
   discoverySearch,
   discoveryPageLink,
   discoveryLifeLink,
+  discoveryFailure,
 } from '../lib/discovery';
 import { CollectionNavigation } from './collection-navigation';
+import { SAMPLE_STORIES } from '../lib/sample-stories';
 
 export function DiscoverLives({ query }: { query: DiscoveryQuery | null }) {
   const [view, setView] = useState<DiscoveryPage | null>(null),
-    [notice, setNotice] = useState('Loading lives…');
+    [notice, setNotice] = useState('Loading lives…'),
+    // The full list is for signed-in members; signed-out visitors get the
+    // way in and the two public sample stories instead of an error.
+    [signedOut, setSignedOut] = useState(false);
   const search = query ? discoverySearch(query) : null;
   useEffect(() => {
     let controller: AbortController | null = null,
@@ -43,7 +48,16 @@ export function DiscoverLives({ query }: { query: DiscoveryQuery | null }) {
           abort.signal,
         );
         if (!response.ok) {
-          if (response.status === 404) {
+          const failure = discoveryFailure(response.status);
+          if (failure === 'signed-out') {
+            if (!stopped && !abort.signal.aborted) {
+              setView(null);
+              setNotice('');
+              setSignedOut(true);
+            }
+            return;
+          }
+          if (failure === 'closed') {
             if (!stopped && !abort.signal.aborted) {
               setView(null);
               setNotice('Discovery is not open yet. Please check back soon.');
@@ -67,6 +81,7 @@ export function DiscoverLives({ query }: { query: DiscoveryQuery | null }) {
         if (!stopped && !abort.signal.aborted) {
           setView(next);
           setNotice('');
+          setSignedOut(false);
         }
       } catch {
         if (!stopped && !abort.signal.aborted) {
@@ -162,6 +177,31 @@ export function DiscoverLives({ query }: { query: DiscoveryQuery | null }) {
           <p className="notice" role="status">
             {notice}
           </p>
+        )}
+        {signedOut && (
+          <section className="panel discovery-signed-out">
+            <h2>Sign in to explore every published life</h2>
+            <p>
+              The full list of community and official lives is open to members.
+              Your first chapter is free after you sign up.
+            </p>
+            <p className="hero-actions">
+              <a className="primary" href="/signup">
+                Start your story
+              </a>
+              <a className="secondary" href="/login?returnTo=%2Fdiscover">
+                Sign in
+              </a>
+            </p>
+            <p>Or read a complete sample story, no account needed:</p>
+            <ul>
+              {SAMPLE_STORIES.map((story) => (
+                <li key={story.slug}>
+                  <a href={`/official-lives/${story.slug}`}>{story.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
         {view && (
           <>
