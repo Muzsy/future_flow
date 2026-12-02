@@ -293,14 +293,11 @@ export function QuickStoryStart({
   }
   return (
     <section className="panel story-start quick-story-start">
+      {/* One title for both modes, so the mode switch below never moves. */}
       <h1>
-        {editingOwnSituation
-          ? hu
-            ? 'Indulj a saját „Mi lenne, ha…?” soroddal'
-            : 'Start from your own “What if…?”'
-          : hu
-            ? 'Melyik történetbe csöppennél?'
-            : 'Which story would you step into?'}
+        {hu
+          ? 'Melyik történetbe csöppennél?'
+          : 'Which story would you step into?'}
       </h1>
       <div
         className="quick-story-mode"

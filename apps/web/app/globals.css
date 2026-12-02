@@ -16,6 +16,11 @@ body {
   max-width: 100%;
   overflow-x: hidden;
 }
+/* Keep room for the scrollbar on every page, so content does not shift
+   sideways when a page (or a switched view) becomes taller than the screen. */
+html {
+  scrollbar-gutter: stable;
+}
 body {
   margin: 0;
   background: var(--bg);

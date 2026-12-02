@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import {
   POLITICAL_CATALOG_VERSION,
   STORY_CATALOG_VERSION,
@@ -140,6 +141,12 @@ describe('single-page story selection', () => {
     // The mode switch replaces the floating text links.
     expect(html).toMatch(/aria-pressed="true"[^>]*>Your own line/);
     expect(html).not.toContain('Back to ready-made situations');
+    // Same title in both modes, so switching never moves the mode switch;
+    // the page keeps the scrollbar's room so it does not shift sideways.
+    expect(html).toContain('<h1>Which story would you step into?</h1>');
+    expect(readFileSync('apps/web/app/globals.css', 'utf8')).toMatch(
+      /html \{\s*scrollbar-gutter: stable;/,
+    );
     expect(html).not.toContain('needs-choice');
     // Without a theme, the picker is marked and the reason sits above the
     // start button, which stays usable to point at the missing step.
