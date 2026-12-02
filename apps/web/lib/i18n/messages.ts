@@ -393,7 +393,7 @@ export const en = {
   'privacy.collect6':
     'Technical, security and cost data: network address and request metadata handled by our hosting and access-protection providers, the result of the Turnstile check on registration and sign-in, and per-account AI usage and cost accounting records.',
   'privacy.collect7':
-    'Sign-up and admission: email address (sign-in and notices), confirmation of age and AI acknowledgement (time and policy version), account identifier, admission and wave status. Legal basis: contract (providing the account) and legal obligation/legitimate interest for age and abuse protection.',
+    'Sign-up and admission: email address (sign-in and notices), confirmation of age and AI acknowledgement (time and policy version), account identifier, admission and wave status. Legal basis: contract (providing the account) and legal obligation/legitimate interest for age and abuse protection. With the account we also store how you first arrived in that browser tab: a channel label (for example a link label or “facebook”), the referring site’s domain and the first page you opened, without any address details or identifiers. We use it only in aggregate, to see which outreach brings readers who register and read (legitimate interest). Nothing is stored on your device for this.',
   'privacy.purposesTitle': 'Why we process it, and the legal basis',
   'privacy.purposesNote':
     'We rely on the following legal bases under the GDPR.',
@@ -865,7 +865,7 @@ export const hu: Record<MessageKey, string> = {
   'privacy.collect6':
     'Technikai, biztonsági és költségadatok: a tárhely- és hozzáférés-védelmi szolgáltatóink által kezelt hálózati cím és kérésmetaadatok, a regisztráció és a belépés Turnstile-ellenőrzésének eredménye, valamint fiókonkénti AI-használati és költségelszámolási rekordok.',
   'privacy.collect7':
-    'Regisztráció és beengedés: email-cím (belépés és értesítések), életkor- és MI-tudomásulvétel megerősítése (időpont és szabályzatverzió), fiókazonosító, beengedési és hullámállapot. Jogalap: szerződés (a fiók biztosítása), valamint törvényi kötelezettség/jogos érdek a korhatár és a visszaélések elleni védelemre.',
+    'Regisztráció és beengedés: email-cím (belépés és értesítések), életkor- és MI-tudomásulvétel megerősítése (időpont és szabályzatverzió), fiókazonosító, beengedési és hullámállapot. Jogalap: szerződés (a fiók biztosítása), valamint törvényi kötelezettség/jogos érdek a korhatár és a visszaélések elleni védelemre. A fiókkal együtt azt is tároljuk, hogyan érkeztél először az adott böngészőlapon: egy csatornacímkét (például linkcímke vagy „facebook”), a hivatkozó oldal domainjét és az elsőként megnyitott oldalt, címrészletek és azonosítók nélkül. Csak összesítve használjuk, hogy lássuk, melyik megkeresés hoz regisztráló és olvasó felhasználókat (jogos érdek). Ehhez az eszközödön semmit nem tárolunk.',
   'privacy.purposesTitle': 'Miért kezeljük, és mi a jogalap',
   'privacy.purposesNote': 'Az alábbi jogalapokra támaszkodunk a GDPR szerint.',
   'privacy.purpose1':

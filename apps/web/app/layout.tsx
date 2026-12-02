@@ -4,6 +4,7 @@ import { DM_Sans, Manrope } from 'next/font/google';
 import { cookies } from 'next/headers';
 import { LOCALE_COOKIE, resolveEnabledLocale } from '@future-flow/contracts';
 import { LanguageProvider } from '../components/language-provider';
+import { AcquisitionCapture } from '../components/acquisition-capture';
 import { translate } from '../lib/i18n';
 import { webAnalyticsToken } from '../lib/web-analytics';
 import { publicSiteOrigin } from '../lib/seo';
@@ -51,6 +52,7 @@ export default async function RootLayout({
       className={`${bodyFont.variable} ${headingFont.variable}`}
     >
       <body>
+        <AcquisitionCapture />
         <LanguageProvider initialLocale={locale}>{children}</LanguageProvider>
         {analyticsToken && (
           <Script
