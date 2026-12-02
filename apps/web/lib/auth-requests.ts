@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ClientError } from './client';
 import { captchaOptions, captchaSatisfied } from './turnstile';
+import type { Acquisition } from './acquisition';
 
 // The only place in the web app that calls the Supabase Auth methods that are
 // protected by the CAPTCHA setting (sign-up, password sign-in, password
@@ -21,14 +22,25 @@ function captchaFor({ siteKey, token }: Captcha) {
 
 export function signUpWithPassword(
   auth: Auth,
-  input: { email: string; password: string; emailRedirectTo: string },
+  input: {
+    email: string;
+    password: string;
+    emailRedirectTo: string;
+    acquisition?: Acquisition | null;
+  },
   captcha: Captcha,
 ) {
-  const { email, password, emailRedirectTo } = input;
+  const { email, password, emailRedirectTo, acquisition } = input;
   return auth.signUp({
     email,
     password,
-    options: { ...captchaFor(captcha), emailRedirectTo },
+    options: {
+      ...captchaFor(captcha),
+      emailRedirectTo,
+      // The arrival channel goes with the account, read only by the owner's
+      // aggregate report (scripts/ops/acquisition-report.ts).
+      ...(acquisition ? { data: { acquisition } } : {}),
+    },
   });
 }
 

@@ -49,6 +49,7 @@ import { TurnstileWidget } from './turnstile-widget';
 import { captchaSatisfied } from '../lib/turnstile';
 import { resendSecondsLeft } from '../lib/signup-mail';
 import { signInWithPassword, signUpWithPassword } from '../lib/auth-requests';
+import { currentAcquisition } from '../lib/acquisition';
 import { LifeExperience } from './life-experience';
 import { AdmissionPanel, useAdmission } from './admission-gate';
 import {
@@ -446,6 +447,7 @@ export function Experience({
             emailRedirectTo:
               window.location.origin +
               loginRedirectPath(target, rememberedInvite()),
+            acquisition: currentAcquisition(),
           },
           captcha,
         );
