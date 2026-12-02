@@ -29,13 +29,17 @@ export function signUpWithPassword(
     emailRedirectTo: string;
     acquisition?: Acquisition | null;
     consent?: SignupConsent | null;
+    premise?: string | null;
   },
   captcha: Captcha,
 ) {
-  const { email, password, emailRedirectTo, acquisition, consent } = input;
+  const { email, password, emailRedirectTo, acquisition, consent, premise } =
+    input;
   const data = {
     ...(acquisition ? { acquisition } : {}),
     ...(consent ? { consent } : {}),
+    // The home page "What if…?" line; used once by the quick start, then removed.
+    ...(premise ? { premise } : {}),
   };
   return auth.signUp({
     email,

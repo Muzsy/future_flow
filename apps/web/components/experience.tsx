@@ -8,6 +8,7 @@ import { publicReturnPath, signedInAuthTarget } from '../lib/public-return';
 import {
   PREMISE_MAX,
   peekPendingPremise,
+  premiseFromMetadata,
   premiseReady,
   savePendingPremise,
 } from '../lib/pending-premise';
@@ -160,6 +161,8 @@ export function Experience({
     pathname = usePathname();
   const [route, id] = pathname.split('/').filter(Boolean);
   const page = route ?? 'home';
+  // The account carries a home page "What if…?" line not used yet.
+  const [accountPremise, setAccountPremise] = useState(false);
   const [identity, setIdentity] = useState<{
       email: string;
       id: string;
@@ -324,11 +327,11 @@ export function Experience({
     );
     router.replace(
       target ??
-        (peekPendingPremise()
+        (peekPendingPremise() || accountPremise
           ? '/start'
           : signedInAuthTarget(page === 'signup' ? 'signup' : 'login')),
     );
-  }, [authPage, user, busy, page, router]);
+  }, [authPage, user, busy, page, router, accountPremise]);
   useEffect(() => {
     if (!authConfigured) {
       setAuthReady(true);
@@ -337,6 +340,7 @@ export function Experience({
     const auth = supabase().auth;
     void auth.getSession().then(({ data }) => {
       const account = data.session?.user;
+      setAccountPremise(!!premiseFromMetadata(account?.user_metadata));
       setIdentity(
         account?.email ? { email: account.email, id: account.id } : null,
       );
@@ -344,6 +348,7 @@ export function Experience({
     });
     const { data } = auth.onAuthStateChange((_event, session) => {
       const account = session?.user;
+      setAccountPremise(!!premiseFromMetadata(account?.user_metadata));
       setIdentity(
         account?.email ? { email: account.email, id: account.id } : null,
       );
@@ -442,6 +447,9 @@ export function Experience({
     const captcha = { siteKey: turnstileSiteKey, token: captchaToken };
     setCaptchaToken('');
     setMailSent(null);
+    // A "What if…?" line kept with the account (written before signing up,
+    // maybe in another browser) also leads to the story starter.
+    let waitingLine = false;
     await action(async () => {
       if (signup && allowSignup) {
         const { data, error } = await signUpWithPassword(
@@ -454,6 +462,7 @@ export function Experience({
               loginRedirectPath(target, rememberedInvite()),
             acquisition: currentAcquisition(),
             consent: signupConsent(),
+            premise: peekPendingPremise(),
           },
           captcha,
         );
@@ -465,15 +474,18 @@ export function Experience({
           return;
         }
       } else {
-        const { error } = await signInWithPassword(
+        const { data, error } = await signInWithPassword(
           supabase().auth,
           { email, password },
           captcha,
         );
         if (error) throw error;
+        waitingLine = !!premiseFromMetadata(data.user?.user_metadata);
       }
       setPassword('');
-      navigate(target ?? (peekPendingPremise() ? '/start' : '/lives'));
+      navigate(
+        target ?? (peekPendingPremise() || waitingLine ? '/start' : '/lives'),
+      );
     });
     setCaptchaReset((value) => value + 1);
   }

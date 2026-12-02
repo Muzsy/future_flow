@@ -19,7 +19,14 @@ import {
   type LifeStateV2,
   type PublicForkInitialChoice,
 } from '@future-flow/contracts';
-import { api, lifeApi, ClientError, clientErrorMessage } from '../lib/client';
+import {
+  api,
+  authConfigured,
+  lifeApi,
+  ClientError,
+  clientErrorMessage,
+  supabase,
+} from '../lib/client';
 import {
   lifeNoticeForError,
   visibleLifeNotice,
@@ -40,7 +47,10 @@ import {
   quickStoryGroups,
   selectOwnSituation,
 } from './quick-story-start';
-import { takePendingPremise } from '../lib/pending-premise';
+import {
+  premiseFromMetadata,
+  takePendingPremise,
+} from '../lib/pending-premise';
 import {
   AddressField,
   blankStory,
@@ -304,25 +314,44 @@ export function LifeExperience({
     )
       return;
     appliedPendingPremise.current = true;
-    const premise = takePendingPremise();
-    if (!premise) return;
+    const local = takePendingPremise();
     const groups = quickStoryGroups(storyAccess);
-    setDetailedStoryStart(false);
-    setSetup((current) =>
-      current.story
-        ? {
-            ...current,
-            story: {
-              ...selectOwnSituation(
-                current.story,
-                groups,
-                current.story.direction ?? null,
-              ),
-              startingSituation: { id: 'custom', note: premise },
+    void (async () => {
+      // The copy kept with the account covers a confirmation link opened in
+      // another browser; it is removed once read, whichever copy is used.
+      let fromAccount: string | null = null;
+      if (authConfigured)
+        try {
+          const { data } = await supabase().auth.getSession();
+          fromAccount = premiseFromMetadata(data.session?.user.user_metadata);
+          if (fromAccount)
+            void supabase()
+              .auth.updateUser({ data: { premise: null } })
+              .catch(() => {});
+        } catch {
+          /* Without the account copy only this browser's line applies. */
+        }
+      const premise = local ?? fromAccount;
+      if (!premise) return;
+      setDetailedStoryStart(false);
+      setSetup((current) =>
+        // The account copy never replaces a situation already chosen; a line
+        // written in this browser is the reader's latest intent.
+        !current.story || (!local && current.story.startingSituation.id)
+          ? current
+          : {
+              ...current,
+              story: {
+                ...selectOwnSituation(
+                  current.story,
+                  groups,
+                  current.story.direction ?? null,
+                ),
+                startingSituation: { id: 'custom', note: premise },
+              },
             },
-          }
-        : current,
-    );
+      );
+    })();
   }, [page, singlePageStoryStart, consent, loading, storyAccess, setup.story]);
   useEffect(() => {
     if (page === 'start' && consent && !loading && !trackedStart.current) {

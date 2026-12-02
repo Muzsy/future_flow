@@ -79,3 +79,14 @@ export function takePendingPremise(
   }
   return text;
 }
+
+// The same line also travels with the account (sign-up user metadata
+// `premise`), so it survives an e-mail confirmation link that opens in another
+// browser or on another device. Only a valid line counts.
+export function premiseFromMetadata(metadata: unknown): string | null {
+  if (!metadata || typeof metadata !== 'object') return null;
+  const raw = (metadata as { premise?: unknown }).premise;
+  if (typeof raw !== 'string') return null;
+  const text = normalizePremise(raw);
+  return text.length >= PREMISE_MIN ? text : null;
+}
