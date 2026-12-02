@@ -81,6 +81,35 @@ export function admissionFromError(
   return { kind: 'error', message };
 }
 
+// The 18+ and terms consent can be given on the sign-up form. It travels with
+// the account as user metadata and is stored by the API (POST /me/consent) at
+// the first signed-in admission check, so the separate consent step is skipped.
+export type SignupConsent = {
+  termsVersion: string;
+  adult: true;
+  acknowledged: true;
+  acceptedAt: string;
+};
+export const signupConsent = (now = new Date()): SignupConsent => ({
+  termsVersion: TERMS_ACCEPTANCE_VERSION,
+  adult: true,
+  acknowledged: true,
+  acceptedAt: now.toISOString(),
+});
+// Only a consent for the current terms version counts; anything else (older
+// accounts, a changed version) shows the consent step as before.
+export function hasSignupConsent(metadata: unknown): boolean {
+  if (!metadata || typeof metadata !== 'object') return false;
+  const consent = (metadata as { consent?: unknown }).consent;
+  if (!consent || typeof consent !== 'object') return false;
+  const value = consent as Record<string, unknown>;
+  return (
+    value.termsVersion === TERMS_ACCEPTANCE_VERSION &&
+    value.adult === true &&
+    value.acknowledged === true
+  );
+}
+
 export const canSubmitConsent = (
   adult: boolean,
   accepted: boolean,
