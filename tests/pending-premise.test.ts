@@ -7,7 +7,10 @@ import {
   premiseReady,
   savePendingPremise,
   takePendingPremise,
+  premiseFromMetadata,
 } from '../apps/web/lib/pending-premise';
+import { signUpWithPassword } from '../apps/web/lib/auth-requests';
+import { vi } from 'vitest';
 
 function memoryStore() {
   const data = new Map<string, string>();
@@ -68,11 +71,14 @@ describe('the home page "What if…?" line', () => {
     expect(experience).toMatch(/savePendingPremise\(line\)/);
     expect(experience).toMatch(/id="what-if-line"/);
     // A signed-in reader with a waiting line goes to the starter, not the list.
-    expect(experience).toMatch(/peekPendingPremise\(\)\s*\?\s*'\/start'/);
     expect(experience).toMatch(
-      /navigate\(target \?\? \(peekPendingPremise\(\) \? '\/start' : '\/lives'\)\)/,
+      /peekPendingPremise\(\) \|\| accountPremise\s*\?\s*'\/start'/,
     );
-    expect(life).toMatch(/const premise = takePendingPremise\(\);/);
+    expect(experience).toMatch(
+      /target \?\? \(peekPendingPremise\(\) \|\| waitingLine \? '\/start' : '\/lives'\)/,
+    );
+    expect(life).toMatch(/const local = takePendingPremise\(\);/);
+    expect(life).toMatch(/const premise = local \?\? fromAccount;/);
     expect(life).toMatch(
       /startingSituation: \{ id: 'custom', note: premise \}/,
     );
@@ -96,5 +102,55 @@ describe('quick fixes on the sign-up path', () => {
     expect(layout).toMatch(/from 'next\/font\/google'/);
     expect(css).toMatch(/var\(--font-body\)/);
     expect(css).toMatch(/var\(--font-heading\)/);
+  });
+});
+
+describe('the line also travels with the account', () => {
+  it('reads only a valid line from the account metadata', () => {
+    expect(
+      premiseFromMetadata({ premise: '  What if I   moved to Lisbon?  ' }),
+    ).toBe('What if I moved to Lisbon?');
+    expect(premiseFromMetadata({ premise: 'short' })).toBeNull();
+    expect(premiseFromMetadata({ premise: null })).toBeNull();
+    expect(premiseFromMetadata({ premise: 42 })).toBeNull();
+    expect(premiseFromMetadata(undefined)).toBeNull();
+  });
+
+  it('is sent with the sign-up and used once, then removed', async () => {
+    const signUp = vi.fn(async () => ({ data: {}, error: null }));
+    await signUpWithPassword(
+      { signUp } as never,
+      {
+        email: 'reader@example.test',
+        password: 'long-enough-password',
+        emailRedirectTo: 'https://alterward.com/login',
+        premise: 'What if I finally opened that bakery?',
+      },
+      { siteKey: null, token: '' },
+    );
+    expect(signUp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        options: expect.objectContaining({
+          data: { premise: 'What if I finally opened that bakery?' },
+        }),
+      }),
+    );
+    const experience = readFileSync(
+      'apps/web/components/experience.tsx',
+      'utf8',
+    );
+    const life = readFileSync(
+      'apps/web/components/life-experience.tsx',
+      'utf8',
+    );
+    expect(experience).toMatch(/premise: peekPendingPremise\(\)/);
+    expect(life).toMatch(
+      /premiseFromMetadata\(data\.session\?\.user\.user_metadata\)/,
+    );
+    expect(life).toMatch(/updateUser\(\{ data: \{ premise: null \} \}\)/);
+    // The account copy never overwrites a situation the reader already chose.
+    expect(life).toMatch(
+      /!current\.story \|\| \(!local && current\.story\.startingSituation\.id\)/,
+    );
   });
 });
