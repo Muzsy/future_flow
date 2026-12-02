@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { ClientError } from './client';
 import { captchaOptions, captchaSatisfied } from './turnstile';
 import type { Acquisition } from './acquisition';
+import type { SignupConsent } from './admission';
 
 // The only place in the web app that calls the Supabase Auth methods that are
 // protected by the CAPTCHA setting (sign-up, password sign-in, password
@@ -27,10 +28,15 @@ export function signUpWithPassword(
     password: string;
     emailRedirectTo: string;
     acquisition?: Acquisition | null;
+    consent?: SignupConsent | null;
   },
   captcha: Captcha,
 ) {
-  const { email, password, emailRedirectTo, acquisition } = input;
+  const { email, password, emailRedirectTo, acquisition, consent } = input;
+  const data = {
+    ...(acquisition ? { acquisition } : {}),
+    ...(consent ? { consent } : {}),
+  };
   return auth.signUp({
     email,
     password,
@@ -39,7 +45,9 @@ export function signUpWithPassword(
       emailRedirectTo,
       // The arrival channel goes with the account, read only by the owner's
       // aggregate report (scripts/ops/acquisition-report.ts).
-      ...(acquisition ? { data: { acquisition } } : {}),
+      // The 18+/terms consent given on the form; stored by the API at the
+      // first signed-in admission check (components/admission-gate.tsx).
+      ...(Object.keys(data).length ? { data } : {}),
     },
   });
 }

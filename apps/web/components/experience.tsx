@@ -50,6 +50,7 @@ import { captchaSatisfied } from '../lib/turnstile';
 import { resendSecondsLeft } from '../lib/signup-mail';
 import { signInWithPassword, signUpWithPassword } from '../lib/auth-requests';
 import { currentAcquisition } from '../lib/acquisition';
+import { signupConsent } from '../lib/admission';
 import { LifeExperience } from './life-experience';
 import { AdmissionPanel, useAdmission } from './admission-gate';
 import {
@@ -264,6 +265,10 @@ export function Experience({
     [password, setPassword] = useState('');
   const [adult, setAdult] = useState(false),
     [acknowledged, setAcknowledged] = useState(false);
+  // The 18+ and terms consent on the sign-up form (stored after the first
+  // sign-in, so the separate consent step is skipped).
+  const [signupAdult, setSignupAdult] = useState(false),
+    [signupAccepted, setSignupAccepted] = useState(false);
   const [step, setStep] = useState(0),
     [answers, setAnswers] = useState<Answers>({}),
     [relationships, setRelationships] = useState<Profile['relationships']>([]),
@@ -448,6 +453,7 @@ export function Experience({
               window.location.origin +
               loginRedirectPath(target, rememberedInvite()),
             acquisition: currentAcquisition(),
+            consent: signupConsent(),
           },
           captcha,
         );
@@ -1141,6 +1147,50 @@ export function Experience({
                         </small>
                       )}
                     </label>
+                    {signup && (
+                      <>
+                        <label className="checkbox">
+                          <input
+                            type="checkbox"
+                            required
+                            checked={signupAdult}
+                            onChange={(event) =>
+                              setSignupAdult(event.target.checked)
+                            }
+                          />
+                          <span>{t('admission.adult')}</span>
+                        </label>
+                        <label className="checkbox">
+                          <input
+                            type="checkbox"
+                            required
+                            checked={signupAccepted}
+                            onChange={(event) =>
+                              setSignupAccepted(event.target.checked)
+                            }
+                          />
+                          <span>
+                            {t('admission.acceptPrefix')}{' '}
+                            <a
+                              href="/terms"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {t('legal.termsLink')}
+                            </a>{' '}
+                            {t('admission.acceptMiddle')}{' '}
+                            <a
+                              href="/privacy-notice"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {t('legal.privacyLink')}
+                            </a>
+                            {t('admission.acceptSuffix')}
+                          </span>
+                        </label>
+                      </>
+                    )}
                     {turnstileSiteKey !== null && (
                       <>
                         <TurnstileWidget
@@ -1155,6 +1205,9 @@ export function Experience({
                       className="primary"
                       disabled={
                         busy ||
+                        (signup &&
+                          mailSent === null &&
+                          (!signupAdult || !signupAccepted)) ||
                         (signup && mailSent !== null && resendLeft > 0) ||
                         !captchaSatisfied(turnstileSiteKey, captchaToken)
                       }
