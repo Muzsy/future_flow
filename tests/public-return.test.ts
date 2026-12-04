@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import {
   publicReturnPath,
   publicLoginHref,
+  signedInAuthTarget,
 } from '../apps/web/lib/public-return';
 describe('public reader return after authentication', () => {
   it('round trips both approved public reader routes without starting a life', () => {
@@ -44,5 +46,21 @@ describe('public reader return after authentication', () => {
     ])
       expect(publicReturnPath(value)).toBeNull();
     expect(publicLoginHref('malformed')).toBe('/login');
+  });
+});
+
+describe('a signed-in reader on /login or /signup (AW-003)', () => {
+  it('goes to the story starter from registration and to their lives from sign-in', () => {
+    expect(signedInAuthTarget('signup')).toBe('/start');
+    expect(signedInAuthTarget('login')).toBe('/lives');
+  });
+  it('is sent on whenever signed in, except while a sign-in is in progress', () => {
+    const experience = readFileSync(
+      'apps/web/components/experience.tsx',
+      'utf8',
+    );
+    expect(experience).toMatch(
+      /if \(!authPage \|\| !user \|\| busy\) return;[\s\S]{0,300}router\.replace\([\s\S]{0,120}signedInAuthTarget\(/,
+    );
   });
 });

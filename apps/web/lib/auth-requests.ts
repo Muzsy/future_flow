@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ClientError } from './client';
 import { captchaOptions, captchaSatisfied } from './turnstile';
+import type { Acquisition } from './acquisition';
+import type { SignupConsent } from './admission';
 
 // The only place in the web app that calls the Supabase Auth methods that are
 // protected by the CAPTCHA setting (sign-up, password sign-in, password
@@ -21,14 +23,36 @@ function captchaFor({ siteKey, token }: Captcha) {
 
 export function signUpWithPassword(
   auth: Auth,
-  input: { email: string; password: string; emailRedirectTo: string },
+  input: {
+    email: string;
+    password: string;
+    emailRedirectTo: string;
+    acquisition?: Acquisition | null;
+    consent?: SignupConsent | null;
+    premise?: string | null;
+  },
   captcha: Captcha,
 ) {
-  const { email, password, emailRedirectTo } = input;
+  const { email, password, emailRedirectTo, acquisition, consent, premise } =
+    input;
+  const data = {
+    ...(acquisition ? { acquisition } : {}),
+    ...(consent ? { consent } : {}),
+    // The home page "What if…?" line; used once by the quick start, then removed.
+    ...(premise ? { premise } : {}),
+  };
   return auth.signUp({
     email,
     password,
-    options: { ...captchaFor(captcha), emailRedirectTo },
+    options: {
+      ...captchaFor(captcha),
+      emailRedirectTo,
+      // The arrival channel goes with the account, read only by the owner's
+      // aggregate report (scripts/ops/acquisition-report.ts).
+      // The 18+/terms consent given on the form; stored by the API at the
+      // first signed-in admission check (components/admission-gate.tsx).
+      ...(Object.keys(data).length ? { data } : {}),
+    },
   });
 }
 

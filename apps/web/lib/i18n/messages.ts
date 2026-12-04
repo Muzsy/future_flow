@@ -56,14 +56,21 @@ export const en = {
   'auth.signInToContinue':
     'Sign in to continue your profile and open your life branches.',
   'auth.signIn': 'Sign in',
-  'home.eyebrow': 'The future is not set in stone',
+  'home.eyebrow': 'What if…?',
   'home.oneLife': 'One life.',
   'home.many': 'Many',
   'home.possibilities': 'possibilities.',
   'home.introduction':
-    "Alterward writes fictional 'what if' life stories with AI. Start from an everyday situation, choose a direction, and decide at every turning point how the story continues.",
+    'Write one line, like “What if I finally opened that bakery?”, or pick a ready-made situation. Alterward writes the first chapter of that fictional life with AI, and you decide at every turning point how it continues.',
   'home.start': 'Start your story',
   'home.howItWorks': 'How does it work?',
+  'home.whatIfLabel': 'Your own “What if…?” (optional)',
+  'home.whatIfPlaceholder': 'What if I finally opened that bakery?',
+  'home.whatIfHint':
+    'Leave it empty to pick a ready-made situation. Your line stays in this browser until you start the story.',
+  'home.whatIfTooShort': 'Write at least 10 characters, or leave it empty.',
+  'auth.pendingPremise':
+    'Your line is saved in this browser. After you sign in, your story starts from it:',
   'home.notes': 'Your first chapter is free · Private story · Ages 18+',
   'home.freeChapter': 'Your first chapter is free after you sign up.',
   'home.fictionNote': 'These are works of fiction, not predictions or advice.',
@@ -81,17 +88,17 @@ export const en = {
   'home.changeDescription':
     'The same starting point. A completely different rhythm.',
   'home.present': 'Your present',
-  'home.personalTitle': 'It starts with you',
+  'home.personalTitle': 'It starts with one line',
   'home.personalDescription':
-    'Your situation, the people who matter and the direction you choose give the story its foundation. A goal is optional.',
+    'Pick a ready-made situation or describe your own. There is no profile to fill in: the story works out the details.',
   'home.choiceTitle': 'You choose the direction',
   'home.choiceDescription':
-    'Make a choice, then continue the next six months of the same life. Explore another branch from an earlier decision.',
+    'Every chapter ends with a real decision. Continue the next months of the same life, or explore another branch from an earlier choice.',
   'home.privateTitle': 'Your story belongs to you',
   'home.privateDescription':
     'Private by default. Life branches are possible scenarios.',
   'home.illustrationNote':
-    'This illustration shows example possibilities. AI creates your personal life branch from your profile.',
+    'This illustration shows example possibilities. AI writes your life branch from the situation you choose.',
   'home.samplesTitle': 'Read a sample story',
   'home.samplesIntro':
     'Two complete four-chapter stories the engine wrote from an ordinary starting point, with a choice at the end of every chapter. No account needed.',
@@ -113,6 +120,7 @@ export const en = {
     'Sign-in is being prepared. It will be available after the Supabase project is configured.',
   'auth.email': 'Email',
   'auth.password': 'Password',
+  'auth.passwordRule': 'At least 10 characters.',
   'common.pleaseWait': 'One moment…',
   'auth.createAccount': 'Create account',
   'auth.haveAccount': 'I already have an account',
@@ -385,7 +393,7 @@ export const en = {
   'privacy.collect6':
     'Technical, security and cost data: network address and request metadata handled by our hosting and access-protection providers, the result of the Turnstile check on registration and sign-in, and per-account AI usage and cost accounting records.',
   'privacy.collect7':
-    'Sign-up and admission: email address (sign-in and notices), confirmation of age and AI acknowledgement (time and policy version), account identifier, admission and wave status. Legal basis: contract (providing the account) and legal obligation/legitimate interest for age and abuse protection.',
+    'Sign-up and admission: email address (sign-in and notices), confirmation of age and AI acknowledgement (time and policy version), account identifier, admission and wave status. Legal basis: contract (providing the account) and legal obligation/legitimate interest for age and abuse protection. With the account we also store how you first arrived in that browser tab: a channel label (for example a link label or “facebook”), the referring site’s domain and the first page you opened, without any address details or identifiers. We use it only in aggregate, to see which outreach brings readers who register and read (legitimate interest). Nothing is stored on your device for this. If you write a “What if…?” line on the home page before signing up, it is also kept with the account until your story start uses it, then removed.',
   'privacy.purposesTitle': 'Why we process it, and the legal basis',
   'privacy.purposesNote':
     'We rely on the following legal bases under the GDPR.',
@@ -403,7 +411,7 @@ export const en = {
   'privacy.processor1': 'OpenAI: AI story generation.',
   'privacy.processor2': 'Supabase: hosted authentication and database.',
   'privacy.processor3':
-    'Cloudflare: access protection, DNS, proxy and the Turnstile check that protects registration and sign-in from automated abuse (it receives your network address and browser signals while you complete the check).',
+    'Cloudflare: access protection, DNS, proxy, cookieless visit statistics (Web Analytics) and the Turnstile check that protects registration and sign-in from automated abuse (it receives your network address and browser signals while you complete the check).',
   'privacy.processor4': 'SMTP2GO (EU-region account): sending sign-in emails.',
   'privacy.processor5':
     'Contabo: server hosting for the application, the job queue and encrypted backups.',
@@ -432,7 +440,7 @@ export const en = {
     'You can lodge a complaint with the Hungarian data protection authority, the Nemzeti Adatvédelmi és Információszabadság Hatóság (NAIH, 1055 Budapest, Falk Miksa utca 9-11, https://naih.hu), or with the authority of your own country.',
   'privacy.cookiesTitle': 'Cookies and browser storage',
   'privacy.cookies':
-    "We set one first-party cookie, alterward_locale, to remember your language. Your signed-in session is kept in your browser's local storage, and an unfinished life setup is kept in session storage until you finish it or close the tab. Cloudflare Access sets its own cookie when it checks your access. We do not use advertising or third-party tracking scripts.",
+    "We set one first-party cookie, alterward_locale, to remember your language. Your signed-in session is kept in your browser's local storage, and an unfinished life setup is kept in session storage until you finish it or close the tab. Cloudflare Access sets its own cookie when it checks your access. We count visits with Cloudflare Web Analytics, which sets no cookies and records only page views, referring sites and aggregate browser, device and country data, without building a profile of you (legitimate interest, Art. 6(1)(f)). We do not use advertising or cross-site tracking.",
   'privacy.automatedTitle': 'Automated processing',
   'privacy.automated':
     'Stories are generated by AI as fiction. We do not use the output to make decisions about you that have legal or similarly significant effects.',
@@ -524,14 +532,21 @@ export const hu: Record<MessageKey, string> = {
   'auth.signInToContinue':
     'Jelentkezz be, hogy folytathasd a profilodat és megnyithasd az életágaidat.',
   'auth.signIn': 'Bejelentkezés',
-  'home.eyebrow': 'A jövő nincs kőbe vésve',
+  'home.eyebrow': 'Mi lenne, ha…?',
   'home.oneLife': 'Egy élet.',
   'home.many': 'Több',
   'home.possibilities': 'lehetőség.',
   'home.introduction':
-    'Az Alterward mesterséges intelligenciával ír kitalált „mi lett volna, ha” élettörténeteket. Egy hétköznapi helyzetből indulsz, irányt választasz, és minden fordulópontnál te döntöd el, hogyan folytatódik a történet.',
+    'Írj le egy mondatot, például: „Mi lenne, ha végre megnyitnám azt a pékséget?”, vagy válassz egy kész helyzetet. Az Alterward mesterséges intelligenciával megírja ennek a kitalált életnek az első fejezetét, és minden fordulópontnál te döntöd el, hogyan folytatódik.',
   'home.start': 'Elkezdem a történetem',
   'home.howItWorks': 'Hogyan működik?',
+  'home.whatIfLabel': 'A saját „Mi lenne, ha…?” sorod (nem kötelező)',
+  'home.whatIfPlaceholder': 'Mi lenne, ha végre megnyitnám a pékséget?',
+  'home.whatIfHint':
+    'Ha üresen hagyod, kész kezdőhelyzetet választhatsz. A sorod ebben a böngészőben marad, amíg el nem indítod a történetet.',
+  'home.whatIfTooShort': 'Írj legalább 10 karaktert, vagy hagyd üresen.',
+  'auth.pendingPremise':
+    'A sorodat ebben a böngészőben megjegyeztük. Belépés után a történeted ebből indul:',
   'home.notes': 'Az első fejezet ingyenes · Privát történet · 18 év felett',
   'home.freeChapter': 'Regisztráció után az első fejezet ingyenes.',
   'home.fictionNote': 'Ezek kitalált történetek, nem jóslatok és nem tanácsok.',
@@ -548,17 +563,17 @@ export const hu: Record<MessageKey, string> = {
   'home.changeTitle': 'Apró változások.',
   'home.changeDescription': 'Ugyanaz a kiindulópont. Egy egészen más ritmus.',
   'home.present': 'A te jelened',
-  'home.personalTitle': 'Belőled indul ki',
+  'home.personalTitle': 'Egy mondatból indul',
   'home.personalDescription':
-    'Élethelyzeted, a fontos emberek és a választott irány adják a történet alapját. Célt nem kötelező megadni.',
+    'Válassz kész helyzetet, vagy írd le a sajátodat. Nincs kitöltendő profil: a részleteket a történet dolgozza ki.',
   'home.choiceTitle': 'Te választod az irányt',
   'home.choiceDescription':
-    'Válassz, majd folytasd ugyanazt az életet a következő hat hónappal. Egy korábbi döntésből másik ágat is indíthatsz.',
+    'Minden fejezet egy valódi döntéssel zárul. Folytasd ugyanazt az életet a következő hónapokban, vagy nyiss új ágat egy korábbi döntéstől.',
   'home.privateTitle': 'A történeted a tiéd',
   'home.privateDescription':
     'Privát alapállapot. Az életágak lehetséges forgatókönyvek.',
   'home.illustrationNote':
-    'Az illusztráció példalehetőségeket szemléltet. A személyes életágadat az AI a profilod alapján készíti el.',
+    'Az illusztráció példa-lehetőségeket mutat. Az életágadat az AI a választott helyzetből írja meg.',
   'home.samplesTitle': 'Olvass bele egy mintatörténetbe',
   'home.samplesIntro':
     'Két teljes, négyfejezetes történet, amelyet a motor egy hétköznapi kiindulópontból írt, minden fejezet végén egy döntéssel. Regisztráció nélkül olvasható (angol nyelvű).',
@@ -580,6 +595,7 @@ export const hu: Record<MessageKey, string> = {
     'A belépés előkészítés alatt áll. A szolgáltatás a Supabase-projekt beállítása után indul.',
   'auth.email': 'E-mail',
   'auth.password': 'Jelszó',
+  'auth.passwordRule': 'Legalább 10 karakter.',
   'common.pleaseWait': 'Egy pillanat…',
   'auth.createAccount': 'Fiók létrehozása',
   'auth.haveAccount': 'Már van fiókom',
@@ -849,7 +865,7 @@ export const hu: Record<MessageKey, string> = {
   'privacy.collect6':
     'Technikai, biztonsági és költségadatok: a tárhely- és hozzáférés-védelmi szolgáltatóink által kezelt hálózati cím és kérésmetaadatok, a regisztráció és a belépés Turnstile-ellenőrzésének eredménye, valamint fiókonkénti AI-használati és költségelszámolási rekordok.',
   'privacy.collect7':
-    'Regisztráció és beengedés: email-cím (belépés és értesítések), életkor- és MI-tudomásulvétel megerősítése (időpont és szabályzatverzió), fiókazonosító, beengedési és hullámállapot. Jogalap: szerződés (a fiók biztosítása), valamint törvényi kötelezettség/jogos érdek a korhatár és a visszaélések elleni védelemre.',
+    'Regisztráció és beengedés: email-cím (belépés és értesítések), életkor- és MI-tudomásulvétel megerősítése (időpont és szabályzatverzió), fiókazonosító, beengedési és hullámállapot. Jogalap: szerződés (a fiók biztosítása), valamint törvényi kötelezettség/jogos érdek a korhatár és a visszaélések elleni védelemre. A fiókkal együtt azt is tároljuk, hogyan érkeztél először az adott böngészőlapon: egy csatornacímkét (például linkcímke vagy „facebook”), a hivatkozó oldal domainjét és az elsőként megnyitott oldalt, címrészletek és azonosítók nélkül. Csak összesítve használjuk, hogy lássuk, melyik megkeresés hoz regisztráló és olvasó felhasználókat (jogos érdek). Ehhez az eszközödön semmit nem tárolunk. Ha regisztráció előtt beírsz egy „Mi lenne, ha…?” sort a főoldalon, azt is a fiókkal tároljuk, amíg a történetindító fel nem használja, utána töröljük.',
   'privacy.purposesTitle': 'Miért kezeljük, és mi a jogalap',
   'privacy.purposesNote': 'Az alábbi jogalapokra támaszkodunk a GDPR szerint.',
   'privacy.purpose1':
@@ -866,7 +882,7 @@ export const hu: Record<MessageKey, string> = {
   'privacy.processor1': 'OpenAI: az AI-történetek generálása.',
   'privacy.processor2': 'Supabase: hosztolt hitelesítés és adatbázis.',
   'privacy.processor3':
-    'Cloudflare: hozzáférés-védelem, DNS, proxy, valamint a Turnstile-ellenőrzés, amely a regisztrációt és a belépést védi az automatizált visszaélésektől (az ellenőrzés kitöltése közben megkapja a hálózati címedet és a böngésződ jelzéseit).',
+    'Cloudflare: hozzáférés-védelem, DNS, proxy, sütimentes látogatási statisztika (Web Analytics), valamint a Turnstile-ellenőrzés, amely a regisztrációt és a belépést védi az automatizált visszaélésektől (az ellenőrzés kitöltése közben megkapja a hálózati címedet és a böngésződ jelzéseit).',
   'privacy.processor4':
     'SMTP2GO (EU-régiós fiók): a belépési e-mailek küldése.',
   'privacy.processor5':
@@ -896,7 +912,7 @@ export const hu: Record<MessageKey, string> = {
     'Panaszt tehetsz a magyar adatvédelmi hatóságnál, a Nemzeti Adatvédelmi és Információszabadság Hatóságnál (NAIH, 1055 Budapest, Falk Miksa utca 9-11, https://naih.hu), vagy a saját országod hatóságánál.',
   'privacy.cookiesTitle': 'Sütik és böngészőtárhely',
   'privacy.cookies':
-    'Egy saját sütit használunk, az alterward_locale-t, amely megjegyzi a nyelvedet. A bejelentkezett munkameneted a böngésző helyi tárhelyében marad, a befejezetlen élet-beállítás pedig a munkamenet-tárhelyben, amíg be nem fejezed vagy be nem zárod a lapot. A Cloudflare Access a hozzáférésed ellenőrzésekor saját sütit állít be. Nem használunk hirdetési vagy harmadik fél általi követőszkripteket.',
+    'Egy saját sütit használunk, az alterward_locale-t, amely megjegyzi a nyelvedet. A bejelentkezett munkameneted a böngésző helyi tárhelyében marad, a befejezetlen élet-beállítás pedig a munkamenet-tárhelyben, amíg be nem fejezed vagy be nem zárod a lapot. A Cloudflare Access a hozzáférésed ellenőrzésekor saját sütit állít be. A látogatásokat a Cloudflare Web Analytics méri: sütit nem állít be, csak az oldalmegtekintéseket, a hivatkozó oldalakat, valamint összesített böngésző-, eszköz- és országadatokat rögzít, rólad profilt nem épít (jogos érdek, 6. cikk (1) f)). Hirdetési vagy oldalakon átívelő követést nem használunk.',
   'privacy.automatedTitle': 'Automatizált feldolgozás',
   'privacy.automated':
     'A történeteket az AI fikcióként generálja. A kimenetet nem használjuk olyan döntések meghozatalára, amelyeknek jogi vagy hasonlóan jelentős hatása van rád.',

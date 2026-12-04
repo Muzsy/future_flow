@@ -1,14 +1,21 @@
 'use client';
 import { TERMS_ACCEPTANCE_VERSION } from '@future-flow/contracts';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Lock } from 'lucide-react';
-import { ClientError, api, clientErrorMessage } from '../lib/client';
+import {
+  ClientError,
+  api,
+  authConfigured,
+  clientErrorMessage,
+  supabase,
+} from '../lib/client';
 import {
   admissionFromError,
   admissionFromStatus,
   canSubmitConsent,
   consentBody,
   consentFailure,
+  hasSignupConsent,
   type AdmissionState,
 } from '../lib/admission';
 import {
@@ -94,8 +101,35 @@ export function AdmissionPanel({
     rememberInvite(token);
     admission.recheck();
   }
-  async function submit() {
-    if (!canSubmitConsent(adult, accepted, busy)) return;
+  // Consent given on the sign-up form (user metadata) is stored once without
+  // showing this step again; if that fails, the step below is shown as usual.
+  const autoConsent = useRef(false),
+    [autoPending, setAutoPending] = useState(false);
+  useEffect(() => {
+    if (state.kind !== 'consent' || autoConsent.current || !authConfigured)
+      return;
+    autoConsent.current = true;
+    let cancelled = false;
+    setAutoPending(true);
+    void supabase()
+      .auth.getSession()
+      .then(async ({ data }) => {
+        if (cancelled) return;
+        if (hasSignupConsent(data.session?.user.user_metadata))
+          await submit(true);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setAutoPending(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // submit reads the latest state; the attempt runs once per mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.kind]);
+  async function submit(fromSignup = false) {
+    if (!fromSignup && !canSubmitConsent(adult, accepted, busy)) return;
     setBusy(true);
     setNotice('');
     try {
@@ -118,7 +152,7 @@ export function AdmissionPanel({
       setBusy(false);
     }
   }
-  if (state.kind === 'checking')
+  if (state.kind === 'checking' || (state.kind === 'consent' && autoPending))
     return <div className="empty">{t('admission.checking')}</div>;
   if (state.kind === 'full')
     return (

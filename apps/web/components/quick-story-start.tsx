@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   quickStoryAnswers,
   storyCatalogs,
@@ -229,88 +229,139 @@ export function QuickStoryStart({
       : null;
   const showMore =
     filter !== 'featured' && displayed.some(({ cards }) => cards.length > 1);
-  const reason = invalidBoundaries
+  const noteLength = story.startingSituation.note?.trim().length ?? 0;
+  const lineMissing = editingOwnSituation && noteLength < 10;
+  const themeMissing = editingOwnSituation && !selectedGroup;
+  // What still blocks the start, in the order the reader meets it on screen.
+  const reason = lineMissing
     ? hu
-      ? 'Legfeljebb 10 megkötés adható meg, egyenként legfeljebb 160 karakterrel.'
-      : 'Use at most 10 boundaries of 160 characters each.'
-    : editingOwnSituation
-      ? !selectedGroup
+      ? 'Még egy lépés: írd le a saját sorodat legalább 10 karakterben.'
+      : 'One step left: write your line in at least 10 characters.'
+    : themeMissing
+      ? hu
+        ? 'Még egy lépés: válaszd ki, milyen történet legyen.'
+        : 'One step left: choose what kind of story it is.'
+      : invalidBoundaries
         ? hu
-          ? 'Válassz témát a saját helyzetedhez.'
-          : 'Choose a theme for your situation.'
-        : (story.startingSituation.note?.trim().length ?? 0) < 10
+          ? 'Legfeljebb 10 megkötés adható meg, egyenként legfeljebb 160 karakterrel.'
+          : 'Use at most 10 boundaries of 160 characters each.'
+        : !editingOwnSituation && !selectedVisible
           ? hu
-            ? 'Írd le a helyzetet legalább 10 karakterben.'
-            : 'Describe the situation in at least 10 characters.'
-          : null
-      : !selectedVisible
-        ? hu
-          ? 'Válassz egy látható kezdőhelyzetet.'
-          : 'Choose a starting situation from this list.'
-        : null;
+            ? 'Még egy lépés: válassz egy kezdőhelyzetet a listából.'
+            : 'One step left: choose a starting situation from the list.'
+          : null;
+  const lineRef = useRef<HTMLTextAreaElement>(null),
+    themesRef = useRef<HTMLFieldSetElement>(null),
+    cardsRef = useRef<HTMLFieldSetElement>(null),
+    detailsRef = useRef<HTMLDetailsElement>(null);
+  // The start button stays usable: with something missing it takes the reader
+  // to that part instead of doing nothing.
+  function showMissing() {
+    const target = lineMissing
+      ? lineRef.current
+      : themeMissing
+        ? themesRef.current
+        : invalidBoundaries
+          ? detailsRef.current
+          : cardsRef.current;
+    if (!target) return;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const focusable =
+      target instanceof HTMLTextAreaElement
+        ? target
+        : target.querySelector<HTMLElement>('button, input, textarea');
+    focusable?.focus({ preventScroll: true });
+  }
+  const enabledDirections = availability.directions.filter(
+    ({ enabled, id }) => enabled && id in directions,
+  );
+  function writeOwn() {
+    onStory(
+      selectOwnSituation(
+        story,
+        groups,
+        filter === 'featured' ? (selectedGroup?.direction ?? null) : filter,
+      ),
+    );
+    setBrowsingPresets(false);
+  }
+  function browsePresets() {
+    setFilter(selectedGroup?.direction ?? 'featured');
+    setExpandedCatalog(false);
+    setBrowsingPresets(true);
+  }
   return (
     <section className="panel story-start quick-story-start">
+      {/* One title for both modes, so the mode switch below never moves. */}
       <h1>
         {hu
           ? 'Melyik történetbe csöppennél?'
           : 'Which story would you step into?'}
       </h1>
-      <label className="field quick-story-filter">
-        <span>{hu ? 'Téma' : 'Theme'}</span>
-        <select
-          value={
-            editingOwnSituation ? (selectedGroup?.direction ?? '') : filter
-          }
+      <div
+        className="quick-story-mode"
+        role="group"
+        aria-label={hu ? 'Hogyan induljon?' : 'How to start'}
+      >
+        <button
+          type="button"
+          aria-pressed={editingOwnSituation}
           disabled={busy}
-          onChange={(event) => {
-            if (editingOwnSituation) {
-              onStory(selectOwnSituation(story, groups, event.target.value));
-            } else {
-              setFilter(event.target.value);
-              setExpandedCatalog(false);
-            }
+          onClick={() => {
+            if (!editingOwnSituation) writeOwn();
           }}
         >
-          {editingOwnSituation ? (
-            <option value="" disabled>
-              {hu ? 'Válassz témát' : 'Choose a theme'}
-            </option>
-          ) : (
-            <option value="featured">
-              {hu ? 'Ajánlott történetek' : 'Featured stories'}
-            </option>
-          )}
-          {availability.directions
-            .filter(({ enabled, id }) => enabled && id in directions)
-            .map(({ id }) => (
-              <option key={id} value={id}>
-                {directions[id].label[locale]}
-              </option>
-            ))}
-        </select>
-      </label>
+          {hu ? 'Saját sor' : 'Your own line'}
+        </button>
+        <button
+          type="button"
+          aria-pressed={!editingOwnSituation}
+          disabled={busy}
+          onClick={() => {
+            if (editingOwnSituation) browsePresets();
+          }}
+        >
+          {hu ? 'Kész helyzetek' : 'Ready-made'}
+        </button>
+      </div>
       {!editingOwnSituation && (
         <>
-          <button
-            className="text-button"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              onStory(
-                selectOwnSituation(
-                  story,
-                  groups,
-                  filter === 'featured'
-                    ? (selectedGroup?.direction ?? null)
-                    : filter,
-                ),
-              );
-              setBrowsingPresets(false);
-            }}
+          <div
+            className="quick-story-chips"
+            role="group"
+            aria-label={hu ? 'Téma' : 'Theme'}
           >
-            {hu ? 'Saját helyzetet írok' : 'Write my own situation'}
-          </button>
-          <fieldset className="quick-story-options" disabled={busy}>
+            {[
+              {
+                id: 'featured',
+                label: hu ? 'Ajánlott' : 'Featured',
+              },
+              ...enabledDirections.map(({ id }) => ({
+                id,
+                label: directions[id].label[locale],
+              })),
+            ].map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                className={'chip' + (filter === id ? ' selected' : '')}
+                aria-pressed={filter === id}
+                disabled={busy}
+                onClick={() => {
+                  setFilter(id);
+                  setExpandedCatalog(false);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <fieldset
+            ref={cardsRef}
+            className="quick-story-options"
+            disabled={busy}
+          >
             <legend>{hu ? 'Kezdőhelyzet' : 'Starting situation'}</legend>
             <div className="story-start-options story-catalog-grid">
               {visibleCards.map(({ group, id }) => {
@@ -385,29 +436,18 @@ export function QuickStoryStart({
         </>
       )}
       {editingOwnSituation && (
-        <div className="story-start-form form-grid">
-          <button
-            className="text-button"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setFilter(selectedGroup?.direction ?? 'featured');
-              setExpandedCatalog(false);
-              setBrowsingPresets(true);
-            }}
-          >
-            {hu
-              ? 'Vissza a kész kezdőhelyzetekhez'
-              : 'Back to ready-made situations'}
-          </button>
-          <label className="field">
-            <span>
-              {hu
-                ? 'Honnan induljon? (10–400 karakter)'
-                : 'Where should it begin? (10–400 characters)'}
-            </span>
+        <div className="story-start-form quick-story-own">
+          <label className="field quick-story-line">
+            <span>{hu ? '1. A sorod' : '1. Your line'}</span>
             <textarea
+              ref={lineRef}
               maxLength={400}
+              placeholder={
+                hu
+                  ? 'Mi lenne, ha végre megnyitnám a pékséget?'
+                  : 'What if I finally opened that bakery?'
+              }
+              aria-invalid={lineMissing && noteLength > 0}
               value={story.startingSituation.note ?? ''}
               onChange={(event) =>
                 onStory({
@@ -419,15 +459,61 @@ export function QuickStoryStart({
                 })
               }
             />
+            <small className="quick-story-count">
+              {(story.startingSituation.note ?? '').length} / 400
+            </small>
           </label>
+          <fieldset
+            ref={themesRef}
+            className={
+              'quick-story-themes' + (themeMissing ? ' needs-choice' : '')
+            }
+            disabled={busy}
+          >
+            <legend>
+              {hu
+                ? '2. Milyen történet legyen?'
+                : '2. What kind of story is it?'}
+            </legend>
+            <div className="quick-story-chips">
+              {enabledDirections.map(({ id }) => {
+                const chosen = selectedGroup?.direction === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={'chip' + (chosen ? ' selected' : '')}
+                    aria-pressed={chosen}
+                    onClick={() =>
+                      onStory(selectOwnSituation(story, groups, id))
+                    }
+                  >
+                    {directions[id].label[locale]}
+                  </button>
+                );
+              })}
+            </div>
+            {themeMissing && (
+              <p className="quick-story-hint">
+                {hu
+                  ? 'Válassz egyet, hogy a történet tudja, milyen világban játszódik.'
+                  : 'Pick one so the story knows its world.'}
+              </p>
+            )}
+          </fieldset>
         </div>
       )}
       <details
+        ref={detailsRef}
         className="quick-story-details"
         open={showDetails}
         onToggle={(event) => setShowDetails(event.currentTarget.open)}
       >
-        <summary>{hu ? 'Hozzátennél valamit?' : 'Anything to add?'}</summary>
+        <summary>
+          {hu
+            ? 'Hozzátennél valamit? (nem kötelező)'
+            : 'Anything to add? (optional)'}
+        </summary>
         <label className="field">
           <span>
             {hu
@@ -474,17 +560,20 @@ export function QuickStoryStart({
         )}
         {selectedLabel && <p>{selectedLabel}</p>}
         {reason && (
-          <p className="subtle" role="status">
+          <p className="notice quick-story-missing" role="status">
             {reason}
           </p>
         )}
         <button
           className="primary"
           type="button"
+          aria-disabled={!!reason || undefined}
+          // With a known missing step the button points to it; otherwise it
+          // is only off while the start is not possible at all.
           disabled={
-            !canStart || busy || !!reason || (custom && browsingPresets)
+            busy || (!reason && (!canStart || (custom && browsingPresets)))
           }
-          onClick={onStart}
+          onClick={() => (reason ? showMissing() : onStart())}
         >
           {busy
             ? hu
@@ -494,14 +583,17 @@ export function QuickStoryStart({
               ? 'Első fejezet indítása'
               : 'Start the first chapter'}
         </button>
-        <button
-          className="text-button"
-          type="button"
-          disabled={busy}
-          onClick={onDetailed}
-        >
-          {hu ? 'Részletes indító' : 'Detailed setup'}
-        </button>
+        <p className="subtle quick-story-detailed">
+          {hu ? 'Több beállítás kellene? ' : 'Want more control? '}
+          <button
+            className="text-button"
+            type="button"
+            disabled={busy}
+            onClick={onDetailed}
+          >
+            {hu ? 'Részletes indító' : 'Detailed setup'}
+          </button>
+        </p>
       </div>
     </section>
   );

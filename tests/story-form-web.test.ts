@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import {
   POLITICAL_CATALOG_VERSION,
   STORY_CATALOG_VERSION,
@@ -129,10 +130,48 @@ describe('single-page story selection', () => {
         onDetailed: () => undefined,
       }),
     );
-    expect(html.match(/<select\b/g)).toHaveLength(1);
-    expect(html).toContain('value="career" selected=""');
-    expect(html).toContain(note);
+    // One theme picker (buttons), the line first, no preset cards.
+    expect(html).not.toMatch(/<select\b/);
+    expect(html.match(/class="quick-story-themes/g)).toHaveLength(1);
+    expect(html).toMatch(/class="chip selected" aria-pressed="true">Career/);
+    expect(html.indexOf(note)).toBeLessThan(
+      html.indexOf('What kind of story is it?'),
+    );
     expect(html).not.toContain('First real role');
+    // The mode switch replaces the floating text links.
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Your own line/);
+    expect(html).not.toContain('Back to ready-made situations');
+    // Same title in both modes, so switching never moves the mode switch;
+    // the page keeps the scrollbar's room so it does not shift sideways.
+    expect(html).toContain('<h1>Which story would you step into?</h1>');
+    expect(readFileSync('apps/web/app/globals.css', 'utf8')).toMatch(
+      /html \{\s*scrollbar-gutter: stable;/,
+    );
+    expect(html).not.toContain('needs-choice');
+    // Without a theme, the picker is marked and the reason sits above the
+    // start button, which stays usable to point at the missing step.
+    const noTheme = renderToStaticMarkup(
+      createElement(QuickStoryStart, {
+        story: { ...career, direction: null, subtype: null },
+        availability,
+        locale: 'en',
+        busy: false,
+        canStart: false,
+        context: null,
+        hasSavedDetails: false,
+        onStory: () => undefined,
+        onContext: () => undefined,
+        onStart: () => undefined,
+        onDetailed: () => undefined,
+      }),
+    );
+    expect(noTheme).toContain('quick-story-themes needs-choice');
+    expect(noTheme).toContain(
+      'One step left: choose what kind of story it is.',
+    );
+    expect(noTheme).toMatch(
+      /<button class="primary" type="button" aria-disabled="true">Start the first chapter/,
+    );
     const employee = groups.find(({ key }) => key === 'career:employee')!;
     const ready = selectQuickStory(career, employee, 'car.first_real_role');
     const restored = selectOwnSituation(

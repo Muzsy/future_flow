@@ -19,7 +19,14 @@ import {
   type LifeStateV2,
   type PublicForkInitialChoice,
 } from '@future-flow/contracts';
-import { api, lifeApi, ClientError, clientErrorMessage } from '../lib/client';
+import {
+  api,
+  authConfigured,
+  lifeApi,
+  ClientError,
+  clientErrorMessage,
+  supabase,
+} from '../lib/client';
 import {
   lifeNoticeForError,
   visibleLifeNotice,
@@ -34,7 +41,16 @@ import { FeedbackForm } from './feedback-form';
 import { LifeDeletionControl } from './life-deletion-control';
 import { PublicForkOrigin } from './public-fork-origin';
 import { PersonalScenarioOrigin } from './personal-scenario-origin';
-import { QuickStoryStart, detailedBackTarget } from './quick-story-start';
+import {
+  QuickStoryStart,
+  detailedBackTarget,
+  quickStoryGroups,
+  selectOwnSituation,
+} from './quick-story-start';
+import {
+  premiseFromMetadata,
+  takePendingPremise,
+} from '../lib/pending-premise';
 import {
   AddressField,
   blankStory,
@@ -187,6 +203,7 @@ export function LifeExperience({
   userId,
   sharedEnabled = false,
   singlePageStoryStart = false,
+  publicationsEnabled = false,
 }: {
   page: string;
   id?: string;
@@ -194,6 +211,8 @@ export function LifeExperience({
   userId: string;
   sharedEnabled?: boolean;
   singlePageStoryStart?: boolean;
+  /** Server switch PUBLICATIONS_ENABLED: sharing an own story publicly. */
+  publicationsEnabled?: boolean;
 }) {
   const { locale } = useLanguage(),
     m = lifeMessages[locale],
@@ -278,6 +297,62 @@ export function LifeExperience({
   const [tab, setTab] = useState<'story' | 'timeline'>('story');
   const readMarkers = useRef(new Map<string, HTMLDivElement>()),
     trackedStart = useRef(false);
+  // A "What if…?" line written on the home page before signing in starts the
+  // quick story start as the reader's own situation, once.
+  const appliedPendingPremise = useRef(false);
+  useEffect(() => {
+    if (
+      appliedPendingPremise.current ||
+      page !== 'start' ||
+      !singlePageStoryStart ||
+      !hydrated.current ||
+      !consent ||
+      loading ||
+      saveBlocked.current ||
+      !storyAccess?.enabled ||
+      !setup.story
+    )
+      return;
+    appliedPendingPremise.current = true;
+    const local = takePendingPremise();
+    const groups = quickStoryGroups(storyAccess);
+    void (async () => {
+      // The copy kept with the account covers a confirmation link opened in
+      // another browser; it is removed once read, whichever copy is used.
+      let fromAccount: string | null = null;
+      if (authConfigured)
+        try {
+          const { data } = await supabase().auth.getSession();
+          fromAccount = premiseFromMetadata(data.session?.user.user_metadata);
+          if (fromAccount)
+            void supabase()
+              .auth.updateUser({ data: { premise: null } })
+              .catch(() => {});
+        } catch {
+          /* Without the account copy only this browser's line applies. */
+        }
+      const premise = local ?? fromAccount;
+      if (!premise) return;
+      setDetailedStoryStart(false);
+      setSetup((current) =>
+        // The account copy never replaces a situation already chosen; a line
+        // written in this browser is the reader's latest intent.
+        !current.story || (!local && current.story.startingSituation.id)
+          ? current
+          : {
+              ...current,
+              story: {
+                ...selectOwnSituation(
+                  current.story,
+                  groups,
+                  current.story.direction ?? null,
+                ),
+                startingSituation: { id: 'custom', note: premise },
+              },
+            },
+      );
+    })();
+  }, [page, singlePageStoryStart, consent, loading, storyAccess, setup.story]);
   useEffect(() => {
     if (page === 'start' && consent && !loading && !trackedStart.current) {
       trackedStart.current = true;
@@ -2033,7 +2108,11 @@ export function LifeExperience({
           </h1>
         </div>
         <div className="page-head-actions">
-          {detail.periods.length > 0 &&
+          {/* Preparing a public copy leads to publishing, so it shows only
+              while publishing is switched on (see ROADMAP_HU.md, "Kész, de
+              kikapcsolt funkciók"); it comes back with the switch. */}
+          {publicationsEnabled &&
+            detail.periods.length > 0 &&
             b.status !== 'generating' &&
             b.status !== 'failed' &&
             (detail.publicationBlocker ? (

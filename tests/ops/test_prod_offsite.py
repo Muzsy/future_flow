@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 spec = importlib.util.spec_from_file_location(
     'prod_offsite', Path(__file__).resolve().parents[2] / 'scripts/prod/offsite.py')
@@ -14,6 +15,26 @@ spec.loader.exec_module(offsite)
 
 
 class OffsiteTests(unittest.TestCase):
+    def test_readiness_waits_for_the_final_tcp_server(self):
+        calls = []
+        answers = iter([1, 0])  # the init window says no on TCP, then the real start
+
+        def fake(args, **kwargs):
+            calls.append(args)
+            code = next(answers) if 'pg_isready' in args else 0
+            return mock.Mock(returncode=code)
+
+        with mock.patch.object(offsite.subprocess, 'run', side_effect=fake):
+            offsite.wait_until_ready('box')
+        probes = [c for c in calls if 'pg_isready' in c]
+        self.assertEqual(len(probes), 2)
+        self.assertTrue(all(c[-2:] == ['-h', '127.0.0.1'] for c in probes))
+
+    def test_readiness_gives_up(self):
+        with mock.patch.object(offsite.subprocess, 'run', return_value=mock.Mock(returncode=2)):
+            with self.assertRaises(TimeoutError):
+                offsite.wait_until_ready('box', attempts=3)
+
     def test_only_new_backup_directories_are_copied(self):
         remote = ['20261201T031500Z-aaaaaaaa', '20261202T031500Z-bbbbbbbb', 'junk', '../etc']
         self.assertEqual(offsite.to_copy(remote, {'20261201T031500Z-aaaaaaaa'}),

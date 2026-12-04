@@ -4,7 +4,14 @@ import { usePublicCapabilities } from '../lib/public-capabilities';
 import { TERMS_ACCEPTANCE_VERSION } from '@future-flow/contracts';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { publicReturnPath } from '../lib/public-return';
+import { publicReturnPath, signedInAuthTarget } from '../lib/public-return';
+import {
+  PREMISE_MAX,
+  peekPendingPremise,
+  premiseFromMetadata,
+  premiseReady,
+  savePendingPremise,
+} from '../lib/pending-premise';
 import { PrivacyNotice } from './privacy-notice';
 import {
   ArrowUpRight,
@@ -43,6 +50,8 @@ import { TurnstileWidget } from './turnstile-widget';
 import { captchaSatisfied } from '../lib/turnstile';
 import { resendSecondsLeft } from '../lib/signup-mail';
 import { signInWithPassword, signUpWithPassword } from '../lib/auth-requests';
+import { currentAcquisition } from '../lib/acquisition';
+import { signupConsent } from '../lib/admission';
 import { LifeExperience } from './life-experience';
 import { AdmissionPanel, useAdmission } from './admission-gate';
 import {
@@ -152,6 +161,8 @@ export function Experience({
     pathname = usePathname();
   const [route, id] = pathname.split('/').filter(Boolean);
   const page = route ?? 'home';
+  // The account carries a home page "What if…?" line not used yet.
+  const [accountPremise, setAccountPremise] = useState(false);
   const [identity, setIdentity] = useState<{
       email: string;
       id: string;
@@ -246,10 +257,21 @@ export function Experience({
   }, [page, authPage, allowSignup, router]);
   const [captchaToken, setCaptchaToken] = useState(''),
     [captchaReset, setCaptchaReset] = useState(0);
+  // The home page "What if…?" line, kept in this browser until the story start.
+  const [whatIf, setWhatIf] = useState(''),
+    [whatIfShort, setWhatIfShort] = useState(false),
+    [pendingPremise, setPendingPremise] = useState<string | null>(null);
+  useEffect(() => {
+    setPendingPremise(authPage ? peekPendingPremise() : null);
+  }, [authPage]);
   const [email, setEmail] = useState(''),
     [password, setPassword] = useState('');
   const [adult, setAdult] = useState(false),
     [acknowledged, setAcknowledged] = useState(false);
+  // The 18+ and terms consent on the sign-up form (stored after the first
+  // sign-in, so the separate consent step is skipped).
+  const [signupAdult, setSignupAdult] = useState(false),
+    [signupAccepted, setSignupAccepted] = useState(false);
   const [step, setStep] = useState(0),
     [answers, setAnswers] = useState<Answers>({}),
     [relationships, setRelationships] = useState<Profile['relationships']>([]),
@@ -295,13 +317,21 @@ export function Experience({
     setNotice('');
     router.push(path);
   };
+  // A reader who is already signed in never sees the sign-in or registration
+  // form again (AW-003: a sample story's "Start your own story" opened the
+  // registration form). A sign-in in progress (`busy`) navigates on its own.
   useEffect(() => {
-    if (!authPage || !user) return;
+    if (!authPage || !user || busy) return;
     const target = publicReturnPath(
       new URLSearchParams(window.location.search).get('returnTo'),
     );
-    if (target) router.replace(target);
-  }, [authPage, user, router]);
+    router.replace(
+      target ??
+        (peekPendingPremise() || accountPremise
+          ? '/start'
+          : signedInAuthTarget(page === 'signup' ? 'signup' : 'login')),
+    );
+  }, [authPage, user, busy, page, router, accountPremise]);
   useEffect(() => {
     if (!authConfigured) {
       setAuthReady(true);
@@ -310,6 +340,7 @@ export function Experience({
     const auth = supabase().auth;
     void auth.getSession().then(({ data }) => {
       const account = data.session?.user;
+      setAccountPremise(!!premiseFromMetadata(account?.user_metadata));
       setIdentity(
         account?.email ? { email: account.email, id: account.id } : null,
       );
@@ -317,6 +348,7 @@ export function Experience({
     });
     const { data } = auth.onAuthStateChange((_event, session) => {
       const account = session?.user;
+      setAccountPremise(!!premiseFromMetadata(account?.user_metadata));
       setIdentity(
         account?.email ? { email: account.email, id: account.id } : null,
       );
@@ -415,6 +447,9 @@ export function Experience({
     const captcha = { siteKey: turnstileSiteKey, token: captchaToken };
     setCaptchaToken('');
     setMailSent(null);
+    // A "What if…?" line kept with the account (written before signing up,
+    // maybe in another browser) also leads to the story starter.
+    let waitingLine = false;
     await action(async () => {
       if (signup && allowSignup) {
         const { data, error } = await signUpWithPassword(
@@ -425,6 +460,9 @@ export function Experience({
             emailRedirectTo:
               window.location.origin +
               loginRedirectPath(target, rememberedInvite()),
+            acquisition: currentAcquisition(),
+            consent: signupConsent(),
+            premise: peekPendingPremise(),
           },
           captcha,
         );
@@ -436,15 +474,18 @@ export function Experience({
           return;
         }
       } else {
-        const { error } = await signInWithPassword(
+        const { data, error } = await signInWithPassword(
           supabase().auth,
           { email, password },
           captcha,
         );
         if (error) throw error;
+        waitingLine = !!premiseFromMetadata(data.user?.user_metadata);
       }
       setPassword('');
-      navigate(target ?? '/lives');
+      navigate(
+        target ?? (peekPendingPremise() || waitingLine ? '/start' : '/lives'),
+      );
     });
     setCaptchaReset((value) => value + 1);
   }
@@ -853,6 +894,7 @@ export function Experience({
                 userId={identity.id}
                 sharedEnabled={sharedEnabled}
                 singlePageStoryStart={singlePageStoryStart}
+                publicationsEnabled={publicAreas.publications}
               />
             )}
             {page === 'connections' && user && (
@@ -877,22 +919,55 @@ export function Experience({
                       {t('home.many')} <em>{t('home.possibilities')}</em>
                     </h1>
                     <p className="intro">{t('home.introduction')}</p>
-                    <div className="hero-actions">
-                      <button
-                        className="primary"
-                        onClick={() =>
-                          navigate(
-                            user
-                              ? '/start'
-                              : allowSignup
-                                ? '/signup'
-                                : '/login',
-                          )
+                    <form
+                      className="what-if"
+                      noValidate
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        const line = whatIf.trim();
+                        if (line && !premiseReady(line)) {
+                          setWhatIfShort(true);
+                          return;
                         }
+                        if (line) savePendingPremise(line);
+                        navigate(
+                          user ? '/start' : allowSignup ? '/signup' : '/login',
+                        );
+                      }}
+                    >
+                      <label htmlFor="what-if-line">
+                        {t('home.whatIfLabel')}
+                      </label>
+                      <div className="what-if-row">
+                        <input
+                          id="what-if-line"
+                          type="text"
+                          maxLength={PREMISE_MAX}
+                          autoComplete="off"
+                          placeholder={t('home.whatIfPlaceholder')}
+                          value={whatIf}
+                          aria-describedby="what-if-hint"
+                          aria-invalid={whatIfShort || undefined}
+                          onChange={(event) => {
+                            setWhatIf(event.target.value);
+                            setWhatIfShort(false);
+                          }}
+                        />
+                        <button className="primary" type="submit">
+                          {t('home.start')}
+                          <ArrowUpRight size={17} />
+                        </button>
+                      </div>
+                      <small
+                        id="what-if-hint"
+                        className={whatIfShort ? 'what-if-error' : undefined}
                       >
-                        {t('home.start')}
-                        <ArrowUpRight size={17} />
-                      </button>
+                        {whatIfShort
+                          ? t('home.whatIfTooShort')
+                          : t('home.whatIfHint')}
+                      </small>
+                    </form>
+                    <div className="hero-actions">
                       <button
                         className="text-button"
                         onClick={() =>
@@ -1039,6 +1114,12 @@ export function Experience({
                     {t('referral.signupNotice')}
                   </p>
                 )}
+                {pendingPremise && (
+                  <div className="notice success what-if-saved" role="status">
+                    <p>{t('auth.pendingPremise')}</p>
+                    <q>{pendingPremise}</q>
+                  </div>
+                )}
                 {!authConfigured ? (
                   <div className="notice">{t('auth.notConfigured')}</div>
                 ) : (
@@ -1068,8 +1149,60 @@ export function Experience({
                         }
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
+                        aria-describedby={
+                          signup ? 'signup-password-rule' : undefined
+                        }
                       />
+                      {signup && (
+                        <small id="signup-password-rule">
+                          {t('auth.passwordRule')}
+                        </small>
+                      )}
                     </label>
+                    {signup && (
+                      <>
+                        <label className="checkbox">
+                          <input
+                            type="checkbox"
+                            required
+                            checked={signupAdult}
+                            onChange={(event) =>
+                              setSignupAdult(event.target.checked)
+                            }
+                          />
+                          <span>{t('admission.adult')}</span>
+                        </label>
+                        <label className="checkbox">
+                          <input
+                            type="checkbox"
+                            required
+                            checked={signupAccepted}
+                            onChange={(event) =>
+                              setSignupAccepted(event.target.checked)
+                            }
+                          />
+                          <span>
+                            {t('admission.acceptPrefix')}{' '}
+                            <a
+                              href="/terms"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {t('legal.termsLink')}
+                            </a>{' '}
+                            {t('admission.acceptMiddle')}{' '}
+                            <a
+                              href="/privacy-notice"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {t('legal.privacyLink')}
+                            </a>
+                            {t('admission.acceptSuffix')}
+                          </span>
+                        </label>
+                      </>
+                    )}
                     {turnstileSiteKey !== null && (
                       <>
                         <TurnstileWidget
@@ -1084,6 +1217,9 @@ export function Experience({
                       className="primary"
                       disabled={
                         busy ||
+                        (signup &&
+                          mailSent === null &&
+                          (!signupAdult || !signupAccepted)) ||
                         (signup && mailSent !== null && resendLeft > 0) ||
                         !captchaSatisfied(turnstileSiteKey, captchaToken)
                       }

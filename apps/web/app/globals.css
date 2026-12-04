@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root {
   --bg: #f5f4ef;
   --paper: #fffefa;
@@ -17,11 +16,16 @@ body {
   max-width: 100%;
   overflow-x: hidden;
 }
+/* Keep room for the scrollbar on every page, so content does not shift
+   sideways when a page (or a switched view) becomes taller than the screen. */
+html {
+  scrollbar-gutter: stable;
+}
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-body), 'DM Sans', sans-serif;
   font-size: 15px;
 }
 button,
@@ -62,7 +66,7 @@ p {
 h1,
 h2,
 h3 {
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font-heading), 'Manrope', sans-serif;
 }
 header {
   height: 84px;
@@ -2049,5 +2053,164 @@ a.primary {
   .sample-cta.compact {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+.what-if {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  margin-top: 28px;
+}
+.what-if label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.what-if-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.what-if-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: #fff;
+  color: var(--ink);
+  padding: 12px 18px;
+}
+.what-if-row input[aria-invalid='true'] {
+  border-color: #984a3c;
+}
+.what-if small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.what-if small.what-if-error {
+  color: #984a3c;
+}
+.what-if + .hero-actions {
+  margin-top: 14px;
+}
+.what-if-saved p {
+  margin-bottom: 6px;
+}
+.what-if-saved q {
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 550px) {
+  .what-if-row {
+    flex-direction: column;
+  }
+  .what-if-row .primary {
+    justify-content: center;
+  }
+}
+.quick-story-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 4px;
+  gap: 4px;
+  margin: 18px 0 22px;
+  max-width: 560px;
+}
+.quick-story-mode button {
+  border-radius: 20px;
+  padding: 10px 14px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  min-height: 44px;
+}
+.quick-story-mode button[aria-pressed='true'] {
+  background: var(--green);
+  color: #fff;
+  font-weight: 600;
+}
+.quick-story-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+.quick-story-chips .chip {
+  min-height: 40px;
+  padding: 9px 14px;
+  font-size: 13px;
+}
+.quick-story-own {
+  display: grid;
+  gap: 6px;
+}
+.quick-story-line textarea {
+  min-height: 96px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.quick-story-count {
+  text-align: right;
+}
+.quick-story-themes {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  margin: 0;
+  padding: 10px 12px 6px;
+  min-inline-size: 0;
+}
+.quick-story-themes legend {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 4px;
+}
+.quick-story-themes.needs-choice {
+  border: 1px dashed #d8b26a;
+  background: #fdf9f0;
+}
+.quick-story-hint {
+  color: #8a6a2c;
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+.quick-story-action .quick-story-missing {
+  margin: 0;
+}
+.quick-story-action .primary[aria-disabled='true'] {
+  opacity: 0.75;
+}
+.quick-story-action .quick-story-detailed {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+}
+.quick-story-action .quick-story-detailed .text-button {
+  padding: 0;
+  font-size: 12px;
+}
+@media (max-width: 550px) {
+  .quick-story-mode button {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+}
+@media (max-width: 719px) {
+  .quick-story-chips {
+    gap: 6px;
+  }
+  .quick-story-chips .chip {
+    min-height: 36px;
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+  .quick-story-action .quick-story-missing {
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+  .quick-story-action .quick-story-detailed {
+    margin: 0;
   }
 }
