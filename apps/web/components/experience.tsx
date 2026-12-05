@@ -32,6 +32,7 @@ import {
   getQuestionnaire,
   languages,
   errorMessage,
+  resolveEnabledLocale,
   type Locale,
   type Question,
   type Profile,
@@ -519,7 +520,7 @@ export function Experience({
   async function createFuture() {
     await action(async () => {
       const snapshot = JSON.stringify({
-        locale,
+        locale: resolveEnabledLocale(locale),
         answers,
         relationships:
           answers.noCloseRelationships === true ? [] : relationships,
@@ -553,7 +554,7 @@ export function Experience({
           profileVersionId: request.profileVersionId,
           horizonYears: 10,
           mode: 'baseline',
-          locale,
+          locale: resolveEnabledLocale(locale),
         }),
       });
       futureRequest.current = null;

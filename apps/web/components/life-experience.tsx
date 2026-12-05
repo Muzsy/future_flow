@@ -13,6 +13,7 @@ import {
   storyLabels,
   errorMessage,
   languages,
+  resolveEnabledLocale,
   type LifeSetupV2,
   type PeriodCandidateV2,
   type PeriodChapterV2,
@@ -215,6 +216,9 @@ export function LifeExperience({
   publicationsEnabled?: boolean;
 }) {
   const { locale } = useLanguage(),
+    // Stories are written in an enabled content language, whatever the
+    // interface language is (a preview interface language may be on).
+    contentLocale = resolveEnabledLocale(locale),
     m = lifeMessages[locale],
     router = useRouter();
   const [loading, setLoading] = useState(true),
@@ -597,7 +601,7 @@ export function LifeExperience({
             } catch {
               /* Server draft remains available when browser storage is unavailable. */
             }
-            setSetup({ ...payload, locale });
+            setSetup({ ...payload, locale: contentLocale });
             hydrated.current = true;
           }
         }
@@ -859,7 +863,7 @@ export function LifeExperience({
     const draftForStart = (quick: boolean) =>
       lifeStoryDraftRequestV2Schema.safeParse({
         ...setup,
-        locale,
+        locale: contentLocale,
         stayInCountry:
           story?.direction === 'travel' ? false : setup.stayInCountry,
         story: { ...story, quickStart: quick ? true : undefined },
@@ -1976,7 +1980,7 @@ export function LifeExperience({
               {!story && (
                 <p>
                   {m.review}: {setup.goal.description || m.description} ·{' '}
-                  {languages[locale].nativeName}
+                  {languages[contentLocale].nativeName}
                 </p>
               )}
             </>
@@ -2031,7 +2035,7 @@ export function LifeExperience({
                   }
                   const parsed = lifeSetupV2Schema.safeParse({
                     ...setup,
-                    locale,
+                    locale: contentLocale,
                   });
                   if (!parsed.success)
                     throw new ClientError('VALIDATION_FAILED');
