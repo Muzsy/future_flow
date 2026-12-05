@@ -76,6 +76,18 @@ class EnvTests(unittest.TestCase):
             env.validate_request(request(PUBLIC_EXTERNAL_EXPOSURE_ENABLED='on'))
         env.validate_after({**BASE, 'PUBLIC_EXTERNAL_EXPOSURE_ENABLED': 'true'})
 
+    def test_ui_preview_users_are_a_short_uuid_list(self):
+        one = '11111111-1111-4111-8111-111111111111'
+        self.assertEqual(env.validate_request(request(UI_PREVIEW_LOCALE_USER_IDS=one)),
+                         {'UI_PREVIEW_LOCALE_USER_IDS': one})
+        self.assertEqual(env.validate_request(request(UI_PREVIEW_LOCALE_USER_IDS='')),
+                         {'UI_PREVIEW_LOCALE_USER_IDS': ''})
+        for bad in ('not-a-uuid', one + ',' + one, ','.join(
+                f'{i:08x}-1111-4111-8111-111111111111' for i in range(11))):
+            with self.assertRaises(env.Refusal):
+                env.validate_request(request(UI_PREVIEW_LOCALE_USER_IDS=bad))
+        env.validate_after({**BASE, 'UI_PREVIEW_LOCALE_USER_IDS': one})
+
     def test_the_resulting_environment_keeps_billing_complete_and_on(self):
         env.validate_after(BASE)
         for key, value in (('BILLING_ENFORCEMENT', 'false'), ('STRIPE_WEBHOOK_SECRET', ''),

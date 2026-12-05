@@ -60,6 +60,14 @@ def story_cohort(value):
     return len(ids) <= 100 and len(set(ids)) == len(ids) and all(STORY_UUID.fullmatch(i) for i in ids)
 
 
+def ui_preview_users(value):
+    """Accounts that may switch the interface (not stories) to a not yet enabled language."""
+    if value == '':
+        return True
+    ids = value.lower().split(',')
+    return len(ids) <= 10 and len(set(ids)) == len(ids) and all(STORY_UUID.fullmatch(i) for i in ids)
+
+
 # Closed key set: key -> exact value rule. Everything else is refused.
 ALLOWED = {
     'STORY_DIRECTIONS_ENABLED': lambda v: v in ('true', 'false'),
@@ -68,6 +76,7 @@ ALLOWED = {
     'STORY_DIRECTION_POLITICS_COHORT_USER_IDS': story_cohort,
     'SINGLE_PAGE_STORY_START': lambda v: v in ('true', 'false'),
     'PUBLIC_EXTERNAL_EXPOSURE_ENABLED': lambda v: v in ('true', 'false'),
+    'UI_PREVIEW_LOCALE_USER_IDS': ui_preview_users,
     'CLOUDFLARE_ACCESS_TEAM_DOMAIN': lambda v: re.fullmatch(r'[a-z0-9][a-z0-9-]{0,62}\.cloudflareaccess\.com',
                                                            v) is not None,
     'CLOUDFLARE_ACCESS_AUD': lambda v: HEX64.fullmatch(v) is not None,
