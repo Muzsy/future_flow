@@ -37,6 +37,7 @@ export type ExperimentTokenPrices = Record<
 >;
 const prices: ExperimentTokenPrices = {
   'gpt-6.1-sol': { input: 2, cachedInput: 0.1, inputCeiling: 2.5, output: 10 },
+  'gpt-6.2-sol': { input: 2, cachedInput: 0.1, inputCeiling: 2.5, output: 10 },
   'gpt-6-luna': {
     input: 0.1,
     cachedInput: 0.01,

@@ -18,6 +18,7 @@ export const applicationModelPrices: Record<
   { inputCeiling: number; output: number }
 > = {
   'gpt-6.1-sol': { inputCeiling: 2.5, output: 10 },
+  'gpt-6.2-sol': { inputCeiling: 2.5, output: 10 },
   'gpt-6-luna': { inputCeiling: 0.125, output: 0.5 },
   // Standard global, up to 5m cache writes; the Claude transport rejects 1h usage.
   // https://platform.claude.com/docs/en/models/sonnet-5-5/overview

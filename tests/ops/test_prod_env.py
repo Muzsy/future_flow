@@ -58,6 +58,15 @@ class EnvTests(unittest.TestCase):
             with self.assertRaises(env.Refusal):
                 env.validate_request(bad)
 
+    def test_three_sol_model_settings_can_switch_and_roll_back(self):
+        names = ('AI_EVENT_MODEL', 'AI_STORY_MODEL', 'AI_CHECK_MODEL')
+        for model in ('gpt-6.1-sol', 'gpt-6.2-sol'):
+            models = dict.fromkeys(names, model)
+            self.assertEqual(env.validate_request(request(**models)), models)
+        for name in names:
+            with self.assertRaises(env.Refusal):
+                env.validate_request(request(**{name: 'gpt-6.2-astra'}))
+
     def test_single_page_story_start_is_a_switch_that_needs_story_directions(self):
         self.assertEqual(env.validate_request(request(SINGLE_PAGE_STORY_START='true')),
                          {'SINGLE_PAGE_STORY_START': 'true'})

@@ -59,6 +59,8 @@ ssh alterward-new python3 -I /srv/alterward/app/scripts/prod/env.py apply --appr
 
 Secrets show on the card only as SHA-256 prefixes; only live Stripe keys pass; billing and its enforcement stay on; a Stripe change is checked by reading the configured price with the resulting key. `apply` drains the worker first (15-minute grace, as in a release, so running chapters finish), keeps the previous file as `server.env.previous`, recreates the services with the same image, and drains the worker again before restoring the previous file if they do not become healthy.
 
+The three OpenAI model settings (`AI_EVENT_MODEL`, `AI_STORY_MODEL`, `AI_CHECK_MODEL`) allow the priced 6.1 and 6.2 Sol models. Deploy the image containing the 6.2 budget guard before applying 6.2 overrides. If reverting to an older image without that rate, revert all three settings to 6.1 first. Historical experiments and receipts keep their original model names.
+
 ## Service operations
 
 `scripts/prod/service.py` replaces the old host's service operator. It runs the reviewed, host-independent core (`scripts/lib/service-operations.ts` through `scripts/ops/service-operation-probe.ts`) in a one-off container of the running api image:

@@ -85,6 +85,33 @@ async function ledger() {
 }
 
 describe('fixed approved AI spending period', () => {
+  it('reserves and settles GPT-6.2 Sol with the same ceiling as GPT-6.1 Sol', async () => {
+    const budget = new DatabaseAiBudget(db, await user(), randomUUID(), {
+      projectUsd: 1,
+      userUsd: 1,
+      window: await window(),
+    });
+    const next = { ...request, model: 'gpt-6.2-sol' };
+    const previousId = await budget.reserve(request);
+    const nextId = await budget.reserve(next);
+    const costs = (await ledger()).reservations.filter(
+      (row) => row.id === previousId || row.id === nextId,
+    );
+    expect(costs).toHaveLength(2);
+    expect(costs.map((row) => Number(row.reserved_micro))).toEqual([
+      reserved,
+      reserved,
+    ]);
+    await budget.settle(previousId, { input_tokens: 100, output_tokens: 20 });
+    await budget.settle(nextId, { input_tokens: 100, output_tokens: 20 });
+    const settled = (await ledger()).reservations.filter(
+      (row) => row.id === previousId || row.id === nextId,
+    );
+    expect(settled.map((row) => Number(row.accounted_micro))).toEqual([
+      450, 450,
+    ]);
+  });
+
   it('keeps the runtime fiction envelope at 100000 bytes unless a reviewed bound is configured', () => {
     expect(fictionMaxRequestBytesFromEnv({})).toBe(100000);
     expect(
