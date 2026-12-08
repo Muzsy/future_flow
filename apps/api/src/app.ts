@@ -210,6 +210,7 @@ import {
   requireEnabledContent,
   requireEnabledLocale,
 } from './content-language';
+import { uiLocalesFor, uiPreviewUsersFromEnv } from './ui-locales';
 
 const REPOSITORY = Symbol('REPOSITORY'),
   AUTH = Symbol('AUTH'),
@@ -546,6 +547,8 @@ class LifeController {
     narrativeConfig: NarrativeConfig,
     @Inject('PUBLIC_NAVIGATION')
     private readonly publicNavigation: PublicNavigation,
+    @Inject('UI_PREVIEW_USERS')
+    private readonly uiPreviewUsers: ReadonlySet<string>,
   ) {
     this.publicDrafts = new PublicDraftRepository(repo.db);
     this.publicContent = new PublicContentRepository(
@@ -576,6 +579,15 @@ class LifeController {
   })
   publicCapabilities(): PublicNavigation {
     return this.publicNavigation;
+  }
+  // Interface languages this account may switch to. Story content stays in
+  // the enabled locales whatever the interface language is.
+  @Get('me/ui-locales')
+  @ApiOperation({
+    summary: 'Read the interface languages available to this account.',
+  })
+  uiLocales(@Req() req: AuthRequest) {
+    return { locales: uiLocalesFor(req.userId, this.uiPreviewUsers) };
   }
   @Get('lives') list(@Req() req: AuthRequest) {
     return this.lives.list(req.userId, enabledLocales);
@@ -1226,6 +1238,7 @@ export async function createApp(
           publications: publicationConfig.enabled,
         } satisfies PublicNavigation,
       },
+      { provide: 'UI_PREVIEW_USERS', useValue: uiPreviewUsersFromEnv() },
       {
         provide: 'CLOSED_BETA_CONFIG',
         useValue: validateClosedBetaConfig(closedBetaConfig),

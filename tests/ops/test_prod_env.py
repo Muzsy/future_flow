@@ -58,6 +58,15 @@ class EnvTests(unittest.TestCase):
             with self.assertRaises(env.Refusal):
                 env.validate_request(bad)
 
+    def test_three_sol_model_settings_can_switch_and_roll_back(self):
+        names = ('AI_EVENT_MODEL', 'AI_STORY_MODEL', 'AI_CHECK_MODEL')
+        for model in ('gpt-6.1-sol', 'gpt-6.2-sol'):
+            models = dict.fromkeys(names, model)
+            self.assertEqual(env.validate_request(request(**models)), models)
+        for name in names:
+            with self.assertRaises(env.Refusal):
+                env.validate_request(request(**{name: 'gpt-6.2-astra'}))
+
     def test_single_page_story_start_is_a_switch_that_needs_story_directions(self):
         self.assertEqual(env.validate_request(request(SINGLE_PAGE_STORY_START='true')),
                          {'SINGLE_PAGE_STORY_START': 'true'})
@@ -75,6 +84,18 @@ class EnvTests(unittest.TestCase):
         with self.assertRaises(env.Refusal):
             env.validate_request(request(PUBLIC_EXTERNAL_EXPOSURE_ENABLED='on'))
         env.validate_after({**BASE, 'PUBLIC_EXTERNAL_EXPOSURE_ENABLED': 'true'})
+
+    def test_ui_preview_users_are_a_short_uuid_list(self):
+        one = '11111111-1111-4111-8111-111111111111'
+        self.assertEqual(env.validate_request(request(UI_PREVIEW_LOCALE_USER_IDS=one)),
+                         {'UI_PREVIEW_LOCALE_USER_IDS': one})
+        self.assertEqual(env.validate_request(request(UI_PREVIEW_LOCALE_USER_IDS='')),
+                         {'UI_PREVIEW_LOCALE_USER_IDS': ''})
+        for bad in ('not-a-uuid', one + ',' + one, ','.join(
+                f'{i:08x}-1111-4111-8111-111111111111' for i in range(11))):
+            with self.assertRaises(env.Refusal):
+                env.validate_request(request(UI_PREVIEW_LOCALE_USER_IDS=bad))
+        env.validate_after({**BASE, 'UI_PREVIEW_LOCALE_USER_IDS': one})
 
     def test_the_resulting_environment_keeps_billing_complete_and_on(self):
         env.validate_after(BASE)

@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { DM_Sans, Manrope } from 'next/font/google';
 import { cookies } from 'next/headers';
-import { LOCALE_COOKIE, resolveEnabledLocale } from '@future-flow/contracts';
+import {
+  LOCALE_COOKIE,
+  resolveEnabledLocale,
+  resolveLocale,
+} from '@future-flow/contracts';
 import { LanguageProvider } from '../components/language-provider';
 import { AcquisitionCapture } from '../components/acquisition-capture';
 import { translate } from '../lib/i18n';
@@ -44,7 +48,10 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const locale = await selectedLocale();
+  // The interface may be shown in a supported language that is not enabled
+  // yet: the language selector offers it only to the accounts the API names
+  // (UI_PREVIEW_LOCALE_USER_IDS). Metadata stays in an enabled language.
+  const locale = resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   const analyticsToken = webAnalyticsToken();
   return (
     <html
