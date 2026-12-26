@@ -19,6 +19,7 @@ The new, clean production VPS. One Compose project runs the application (`web`, 
 - **Only Caddy publishes ports (80, 443).** Docker opens published ports beside the host firewall (`ufw` allows only 22), so no other service publishes anything. The registry listens on `127.0.0.1:5000` for the host's own pulls.
 - **alterward.com / www:** Cloudflare Origin CA certificate, only Cloudflare peers, the client address only from `Cf-Connecting-Ip` after that check (same rules as the old shared Caddy block).
 - **registry.alterward.com:** DNS-only (not proxied: Cloudflare's request size limit breaks image uploads), public ACME certificate, HTTP basic authentication with the CI upload credential only. The host itself pulls through `127.0.0.1:5000` without credentials.
+- **Tipsterino names** (`teszt.tipsterino.hu`, `api-teszt.tipsterino.hu`): a separate project on the same host, in `/srv/tipsterino`, from its own repository. This Caddy only ends HTTPS (DNS-only names, public ACME certificates) and forwards to `tipsterino-teszt-web:80`. The proxy reaches it over the internal network `tipsterino_edge`, which nothing else of Alterward joins. Tipsterino's `install.sh` creates the network; on a new host without Tipsterino, run `docker network create --internal --subnet 172.31.77.0/24 tipsterino_edge` before the proxy starts.
 - **The application image is pinned by digest** (`ALTERWARD_IMAGE=127.0.0.1:5000/alterward@sha256:…`); the release verifies its cosign signature before the switch.
 - **`server.env`:** write the bcrypt hash of the registry upload password in single quotes (`REGISTRY_UPLOAD_HASH='$2a$14$…'`) so Compose keeps the `$` characters literally.
 
@@ -34,6 +35,18 @@ The new, clean production VPS. One Compose project runs the application (`web`, 
 ```bash
 docker compose -f deploy/prod/compose.prod.yaml --env-file /srv/alterward/secrets/server.env up -d
 ```
+
+## Changing the proxy without an outage
+
+A release does not touch the proxy. After the changed files are in `/srv/alterward/app`, from `deploy/prod`:
+
+```bash
+docker exec -i alterward-proxy-1 caddy validate --config - --adapter caddyfile < Caddyfile
+docker network connect tipsterino_edge alterward-proxy-1   # once
+docker exec -i alterward-proxy-1 caddy reload --config - --adapter caddyfile < Caddyfile
+```
+
+The file goes in on standard input, because the container still sees the file it started with. An invalid file is refused and the running configuration stays. To go back, reload the previous Caddyfile the same way.
 
 ## Release
 

@@ -1,5 +1,5 @@
 # Alterward production proxy (plan 055): the same rules as the old shared Caddy
-# block, plus the image registry.
+# block, plus the image registry and the names of Tipsterino.
 #
 # alterward.com and www: Cloudflare Origin CA certificate, only Cloudflare peers,
 # client address taken from Cf-Connecting-Ip only after that check.
@@ -54,4 +54,11 @@ registry.alterward.com {
 		{$REGISTRY_UPLOAD_USER} {$REGISTRY_UPLOAD_HASH}
 	}
 	reverse_proxy registry:5000
+}
+
+# Tipsterino, a separate project on this server (/srv/tipsterino, own repository).
+# Only HTTPS ends here; its own Caddy decides everything else. DNS-only names
+# with public ACME certificates.
+teszt.tipsterino.hu, api-teszt.tipsterino.hu {
+	reverse_proxy tipsterino-teszt-web:80
 }
