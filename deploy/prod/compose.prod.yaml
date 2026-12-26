@@ -70,7 +70,10 @@ services:
     environment:
       REGISTRY_UPLOAD_USER: ${REGISTRY_UPLOAD_USER:?Set the CI upload user}
       REGISTRY_UPLOAD_HASH: ${REGISTRY_UPLOAD_HASH:?Set the bcrypt hash of the CI upload password}
-    networks: [edge]
+    networks:
+      edge:
+      # The only link to Tipsterino. Nothing else of Alterward may join it.
+      tipsterino_edge:
     depends_on:
       web:
         condition: service_healthy
@@ -93,3 +96,6 @@ networks:
     driver: bridge
   worker:
     driver: bridge
+  # Created on the host by Tipsterino's install.sh (internal, no way out).
+  tipsterino_edge:
+    external: true
