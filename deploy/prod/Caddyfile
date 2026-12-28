@@ -62,3 +62,7 @@ registry.alterward.com {
 teszt.tipsterino.hu, api-teszt.tipsterino.hu {
 	reverse_proxy tipsterino-teszt-web:80
 }
+
+tipsterino.hu, www.tipsterino.hu, api.tipsterino.hu {
+	reverse_proxy tipsterino-eles-web:80
+}
